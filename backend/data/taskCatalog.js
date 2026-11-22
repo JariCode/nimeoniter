@@ -79,23 +79,23 @@ const TASK_CATALOG = [
   // --- Mind & growth (wood + food) ---
   { key: 'study',     icon: '📚', name: 'Study',                xp: 80, resources: { wood: 1, stone: 1 } },
   { key: 'exam',      icon: '📝', name: 'Take a test / exam',   xp: 85, resources: { wood: 2, stone: 1 } },
-  { key: 'read',      icon: '📖', name: 'Read',                 xp: 50, resources: { wood: 1 } },
+  { key: 'read',      icon: '📖', name: 'Read',                 xp: 60, resources: { wood: 1 } },
   { key: 'work',      icon: '💻', name: 'Focused work',         xp: 80, resources: { wood: 2, stone: 1 } },
-  { key: 'journal',   icon: '📝', name: 'Write / journal',      xp: 50, resources: { wood: 1, food: 1 } },
-  { key: 'meditate',  icon: '🧠', name: 'Meditate',             xp: 50, resources: { food: 1, stone: 1 } },
+  { key: 'journal',   icon: '📝', name: 'Write / journal',      xp: 60, resources: { wood: 1, food: 1 } },
+  { key: 'meditate',  icon: '🧠', name: 'Meditate',             xp: 60, resources: { food: 1, stone: 1 } },
   { key: 'language',  icon: '🗣️', name: 'Practice a language',  xp: 80, resources: { wood: 1, stone: 1 } },
   { key: 'instrument',icon: '🎸', name: 'Practice an instrument', xp: 80, resources: { wood: 1, food: 1 } },
   { key: 'course',    icon: '🎓', name: 'Take a course lesson', xp: 80, resources: { wood: 2 } },
-  { key: 'draw',      icon: '🎨', name: 'Draw or paint',        xp: 50, resources: { wood: 1, food: 1 } },
-  { key: 'plan',      icon: '🗒️', name: 'Plan your day',        xp: 50, resources: { wood: 1 } },
+  { key: 'draw',      icon: '🎨', name: 'Draw or paint',        xp: 60, resources: { wood: 1, food: 1 } },
+  { key: 'plan',      icon: '🗒️', name: 'Plan your day',        xp: 60, resources: { wood: 1 } },
   { key: 'code',      icon: '⌨️', name: 'Work on a project',    xp: 85, resources: { wood: 2, stone: 1 } },
 
   // --- Social & connection (food) ---
-  { key: 'call',      icon: '📞', name: 'Call someone',         xp: 50, resources: { food: 1 } },
-  { key: 'friend',    icon: '🤝', name: 'Meet a friend',        xp: 50, resources: { food: 1 } },
-  { key: 'family',    icon: '👨‍👩‍👧', name: 'Time with family',      xp: 50, resources: { food: 1 } },
-  { key: 'message',   icon: '💬', name: 'Reach out to someone', xp: 50, resources: { food: 1 } },
-  { key: 'gratitude', icon: '🙏', name: 'Thank someone',        xp: 50, resources: { food: 1 } },
+  { key: 'call',      icon: '📞', name: 'Call someone',         xp: 60, resources: { food: 1 } },
+  { key: 'friend',    icon: '🤝', name: 'Meet a friend',        xp: 60, resources: { food: 1 } },
+  { key: 'family',    icon: '👨‍👩‍👧', name: 'Time with family',      xp: 60, resources: { food: 1 } },
+  { key: 'message',   icon: '💬', name: 'Reach out to someone', xp: 60, resources: { food: 1 } },
+  { key: 'gratitude', icon: '🙏', name: 'Thank someone',        xp: 70, resources: { food: 1 } },
   { key: 'help',      icon: '❤️', name: 'Help someone',         xp: 85, resources: { food: 1, wood: 1, stone: 1 } },
 
   // --- Wellbeing & balance (mixed) ---
