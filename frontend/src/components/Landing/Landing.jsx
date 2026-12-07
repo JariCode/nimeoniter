@@ -11,8 +11,13 @@ import { SignIn } from '@clerk/react';
 // address and Clerk continues from the code step instead of starting over.
 const hasSignInStep = () => window.location.hash.startsWith('#/');
 
+// ?sign-in is appended by main.jsx's routerReplace when Clerk sends the user
+// back here from the sign-up page's "Already have an account?" link: the
+// sign-in window then opens straight away.
+const hasSignInParam = () => new URLSearchParams(window.location.search).has('sign-in');
+
 function Landing() {
-  const [signInOpen, setSignInOpen] = useState(hasSignInStep);
+  const [signInOpen, setSignInOpen] = useState(() => hasSignInStep() || hasSignInParam());
   const startRef = useRef(null);
   const dialogRef = useRef(null);
 
@@ -130,15 +135,11 @@ function Landing() {
     },
   };
 
-  // ?sign-in is appended by main.jsx's routerReplace when Clerk sends the
-  // user back here from the sign-up page's "Already have an account?"
-  // link — strip it and open the sign-in window.
+  // The window is already open from the first render (see useState above);
+  // only strip ?sign-in from the address.
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).has('sign-in')) {
-      history.replaceState(null, '', import.meta.env.BASE_URL);
-      handleStart();
-    }
-  }, [handleStart]);
+    if (hasSignInParam()) history.replaceState(null, '', import.meta.env.BASE_URL);
+  }, []);
 
   // Keyboard handling, as Clerk's own modal had it. Escape closes the
   // window; the handler is on the window's own element, so Escape inside the
