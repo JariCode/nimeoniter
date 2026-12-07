@@ -95,18 +95,39 @@ function Survivor({ world = 'medieval', holiday = null }) {
               <circle cx="258" cy="166" r="2.4" fill={suitLight} stroke="#5a6068" strokeWidth="0.6" />
             </g>
 
-            {/* Head, visible through the visor */}
-            <circle cx="246" cy="170" r="7.2" fill="#8a7361" stroke="#0c0c0e" strokeWidth="0.8" />
-            {/* Eyes — bold dark dots so the face reads even at the figure's
-                small in-game size; the other poses hide these behind a
-                hood/sunglasses, but the space visor is meant to show them */}
-            <circle cx="243.2" cy="169" r="1.3" fill="#221a12" />
-            <circle cx="248.4" cy="169" r="1.3" fill="#221a12" />
-            {/* Beard, matching the other worlds' companion — bigger and
-                outlined for contrast, so it stays readable through the
-                tinted visor rather than blending into the similarly-warm
-                skin tone */}
-            <path d="M 241.5 172.5 Q 246 179.5 250.5 172.5 Q 249.4 177.3 246 178.2 Q 242.6 177.3 241.5 172.5 Z" fill="#9a9a90" stroke="#3a352c" strokeWidth="0.5" opacity="0.95" />
+            {/* Head, visible through the visor: the AI companion's own face
+                and full grey beard (SurvivorFace's shapes, no hood — the
+                helmet stands in for it), scaled to fit inside the visor with
+                the whole beard above the neck collar, eyes where the old
+                ones were, so the visor, mask, lenses and hats
+                below still fit. Eyes stay visible — the other poses hide
+                them behind a hood/sunglasses, but the visor is meant to
+                show them; bold and outlined so they read at this size. */}
+            <g transform="translate(246,168.8) scale(0.15) translate(-100,-125)">
+              <path
+                d="M66 112 Q64 80 100 74 Q136 80 134 112 Q134 138 121 160
+                   Q111 176 100 178 Q89 176 79 160 Q66 138 66 112 Z"
+                fill="#8a7361"
+                stroke="#0c0c0e"
+                strokeWidth="4"
+              />
+              <path d="M74 111 Q86 105 96 110 M104 110 Q114 105 126 111" stroke="#3a2f24" strokeWidth="6" fill="none" strokeLinecap="round" />
+              <ellipse cx="84" cy="123" rx="9" ry="6.5" fill="#d8d2c2" />
+              <ellipse cx="116" cy="123" rx="9" ry="6.5" fill="#d8d2c2" />
+              <circle cx="85" cy="123" r="5.5" fill="#221a12" />
+              <circle cx="115" cy="123" r="5.5" fill="#221a12" />
+              <path d="M100 123 Q97 139 92 147 Q100 152 108 147 Q103 139 100 123 Z" fill="#6e5a4a" />
+              {/* grey beard, outlined so it stays readable through the tint */}
+              <path
+                d="M76 140 Q74 162 84 178 Q92 190 100 192 Q108 190 116 178
+                   Q126 162 124 140 Q118 154 110 156 Q104 152 100 152
+                   Q96 152 90 156 Q82 154 76 140 Z"
+                fill="#9a9a90"
+                stroke="#3a352c"
+                strokeWidth="3"
+              />
+              <path d="M92 164 Q93 178 96 188 M100 164 Q100 178 100 190 M108 164 Q107 178 104 188" stroke="#c4c6b8" strokeWidth="2" fill="none" opacity="0.6" />
+            </g>
 
             {/* Helmet shell behind the head, a rounded dome reaching past
                 the head's silhouette so it reads as a full helmet */}
@@ -299,6 +320,7 @@ function Survivor({ world = 'medieval', holiday = null }) {
     const legFillDark = isChristmas ? '#6e231f' : isValentines ? '#8a2f45' : isEaster ? '#8a661a' : '#24406a'; // back leg
     const legSeamHighlight = isChristmas ? '#a8453d' : isValentines ? '#ec7a95' : isEaster ? '#f7dd6e' : '#4a6ea6'; // jean seam highlights
     const coatHighlightStroke = isChristmas ? '#a8453d' : isValentines ? '#ec7a95' : isEaster ? '#f7dd6e' : '#38383e'; // coat sheen stroke
+    const hoodFill = isChristmas ? '#6e231f' : isValentines ? '#8a2f45' : isEaster ? '#8a661a' : '#242428'; // the coat's hood, a shade darker
     return (
       <g className="survivor">
         {/* Scaled to 0.6, same as the village pose, so it sits in
@@ -344,21 +366,60 @@ function Survivor({ world = 'medieval', holiday = null }) {
               <path d="M 266 196 Q 264 192 266 188" stroke="#e8e4d8" strokeWidth="1" strokeLinecap="round" opacity="0.45" className="coffee-steam" />
             </g>
 
-            {/* Head */}
-            <circle cx="246" cy="170" r="7.2" fill="#8a7361" stroke="#0c0c0e" strokeWidth="0.8" />
-            {/* Aviator sunglasses — withheld on Halloween (replaced by the
-                skull mask below) and on Valentine's (replaced by heart
-                lenses below) */}
-            {!isHalloween && !isValentines && (
-              <>
-                <ellipse cx="243" cy="170" rx="2.6" ry="2.1" fill="#0c0c0e" />
-                <ellipse cx="249" cy="170" rx="2.6" ry="2.1" fill="#0c0c0e" />
-                <line x1="245.6" y1="169.8" x2="246.4" y2="169.8" stroke="#0c0c0e" strokeWidth="1" />
-                <path d="M 240.5 169.3 Q 242.5 168 245 169.3" stroke="#5c6270" strokeWidth="0.5" opacity="0.6" fill="none" />
-              </>
-            )}
-            {/* Beard, matching the AI companion's grey beard */}
-            <path d="M 242.8 173.5 Q 246 178.5 249.2 173.5 Q 248.5 176.8 246 177.5 Q 243.5 176.8 242.8 173.5 Z" fill="#8a8a7c" opacity="0.85" />
+            {/* Head: the AI companion's own hooded head (SurvivorFace's hood,
+                face, beard and sunglasses), scaled down onto the same spot
+                (centred on 246,170, about as big as the old r=7.2 head plus
+                the hood) so the holiday headwear, mask and heart lenses
+                below still sit where they did. Flat fills — this figure
+                lives in BaseWorld's <defs>, not SurvivorFace's. */}
+            <g transform="translate(246,170) scale(0.15) translate(-100,-125)">
+              {/* hood (the black coat's raised hood, or the holiday colour) */}
+              <path
+                d="M56 190 Q36 150 46 112 Q54 70 100 62 Q146 70 154 112
+                   Q164 150 144 190 Q122 158 100 158 Q78 158 56 190 Z"
+                fill={hoodFill}
+                stroke="#0c0c0e"
+                strokeWidth="5"
+              />
+              <path d="M58 116 Q56 78 100 70 Q144 78 142 116 Q140 150 100 152 Q60 150 58 116 Z" fill="#0e0e10" opacity="0.85" />
+              {/* face */}
+              <path
+                d="M66 112 Q64 80 100 74 Q136 80 134 112 Q134 138 121 160
+                   Q111 176 100 178 Q89 176 79 160 Q66 138 66 112 Z"
+                fill="#8a7361"
+              />
+              <path d="M74 111 Q86 105 96 110 M104 110 Q114 105 126 111" stroke="#3a2f24" strokeWidth="6" fill="none" strokeLinecap="round" />
+              <path d="M100 123 Q97 139 92 147 Q100 152 108 147 Q103 139 100 123 Z" fill="#6e5a4a" />
+              {/* grey beard */}
+              <path
+                d="M76 140 Q74 162 84 178 Q92 190 100 192 Q108 190 116 178
+                   Q126 162 124 140 Q118 154 110 156 Q104 152 100 152
+                   Q96 152 90 156 Q82 154 76 140 Z"
+                fill="#8f9280"
+                stroke="#5f6350"
+                strokeWidth="2"
+              />
+              <path d="M92 164 Q93 178 96 188 M100 164 Q100 178 100 190 M108 164 Q107 178 104 188" stroke="#b4b6a8" strokeWidth="2" fill="none" opacity="0.5" />
+              {/* Aviator sunglasses — withheld on Halloween (replaced by the
+                  skull mask below) and on Valentine's (replaced by heart
+                  lenses below) */}
+              {!isHalloween && !isValentines && (
+                <>
+                  <path d="M93 120 Q100 117 107 120" stroke="#0c0c0e" strokeWidth="5" fill="none" strokeLinecap="round" />
+                  <ellipse cx="84" cy="124" rx="11.5" ry="9.5" fill="#14141a" stroke="#0c0c0e" strokeWidth="2.5" />
+                  <ellipse cx="116" cy="124" rx="11.5" ry="9.5" fill="#14141a" stroke="#0c0c0e" strokeWidth="2.5" />
+                  <path d="M77 120 Q82 117 88 120" stroke="#6a7080" strokeWidth="2.5" opacity="0.6" fill="none" />
+                </>
+              )}
+              {/* hood front rim over the brow */}
+              <path
+                d="M52 116 Q56 72 100 64 Q144 72 148 116 Q148 102 136 90
+                   Q118 76 100 76 Q82 76 64 90 Q52 102 52 116 Z"
+                fill={hoodFill}
+                stroke="#0c0c0e"
+                strokeWidth="5"
+              />
+            </g>
 
             {isValentines && (
               // Heart-shaped glasses, same shape/color as the assistant's
@@ -548,6 +609,13 @@ function Survivor({ world = 'medieval', holiday = null }) {
           <path d="M 240 190 Q 238 202 242 215" stroke={foldShadow} strokeWidth="1.6" fill="none" opacity="0.85" />
           {/* Cool lit edge on the back */}
           <path d="M 233 189 Q 227 200 232 214" stroke={bodyLight} strokeWidth="1.4" fill="none" opacity="0.5" />
+          {/* Belt, buckle and pouch, the same as in the story intros: a band
+              round the waist from the back edge to the front, the buckle and
+              a small leather pouch on the fire-facing side */}
+          <path d="M 228.7 205 Q 237 204.3 245.2 204.6 L 245.5 208.4 Q 237 208.3 229.4 209.1 Z" fill="#2a2016" stroke="#15110a" strokeWidth="0.5" />
+          <rect x="240.6" y="204.1" width="3.4" height="4.8" rx="0.6" fill="none" stroke="#a08a5a" strokeWidth="0.8" />
+          <rect x="242.4" y="208.2" width="4" height="5" rx="1.1" fill="#4a3420" stroke="#15110a" strokeWidth="0.5" />
+          <path d="M 242.4 210 L 246.4 210" stroke="#2a2016" strokeWidth="0.6" />
 
           {/* Upper arm + forearm reaching to fire — occasionally pokes it */}
           <g className="survivor-arm">
@@ -557,13 +625,30 @@ function Survivor({ world = 'medieval', holiday = null }) {
             <circle cx="267" cy="205" r="2.8" fill="#6e5943" />
           </g>
 
-          {/* Head */}
-          <circle cx="240" cy="178" r="8" fill="#6e5943" stroke="#15110a" strokeWidth="0.8" />
-          {/* Face profile: nose + chin facing fire */}
-          <path d="M 248 174 Q 250 177 248 180 L 251 182 Q 248 184 247 185 Q 249 187 245 189"
-            fill="none" stroke="#211a12" strokeWidth="1.6" opacity="0.9" />
-          {/* Hood over the back of the head */}
-          <path d="M 244 169 Q 229 169 230 184 Q 231 191 238 190 Q 231 179 241 169 Z" fill={hoodFill} stroke="#15110a" strokeWidth="0.8" />
+          {/* Head in profile toward the fire: the companion's hood seen from
+              the side with the face in its opening — brow, nose and the grey
+              beard (the same drawing as the story intros' side view), scaled
+              onto the old head's spot (centred on 240,178, about the old
+              r=8 head plus the hood) so the holiday headwear still fits. */}
+          <g transform="translate(240,178) scale(0.35) translate(0,156)">
+            <path
+              d="M -19 -140 Q -25 -160 -15 -174 Q -3 -183 10 -177 Q 20 -171 20 -157 L 19 -139 Q 3 -129 -19 -140 Z"
+              fill={hoodFill}
+              stroke="#15110a"
+              strokeWidth="2"
+            />
+            <path d="M -14 -142 Q -20 -158 -12 -170" stroke="#15110a" strokeWidth="2" fill="none" opacity="0.5" />
+            <path d="M -2 -168 Q 6 -175 14 -171 L 10 -137 Q 0 -134 -3 -144 Z" fill="#14120c" opacity="0.9" />
+            <path
+              d="M 6 -171 Q 14 -171 16 -163 L 17 -159 L 23.5 -151 L 18 -149.5 Q 19 -146.5 17 -144.5 Q 18 -140 14 -137 L 6 -136 Q 1 -153 6 -171 Z"
+              fill="#6e5943"
+              stroke="#211a12"
+              strokeWidth="1.2"
+            />
+            <path d="M 9 -163.5 L 17 -162" stroke="#211a12" strokeWidth="2.4" strokeLinecap="round" />
+            <path d="M 3 -151 Q 3 -136 12 -130 Q 19 -132 18.5 -141 Q 15 -142.5 12 -144.5 Q 7 -146 3 -151 Z" fill="#8f9280" stroke="#5f6350" strokeWidth="1" />
+            <path d="M 3 -174 Q 13 -178 20 -168 L 20 -157" stroke="#15110a" strokeWidth="2.6" fill="none" />
+          </g>
 
           {isChristmas && (
             // Nudged down (translate) so the hat sits deeper into the head
@@ -649,9 +734,9 @@ function Survivor({ world = 'medieval', holiday = null }) {
 
           {/* Crisp warm rim light on the fire-facing side, tracing the head and torso silhouette */}
           <path d="M 246 189 Q 244 202 246 216" stroke="#f0a83a" strokeWidth="2.1" fill="none" opacity="0.9" />
-          <path d="M 245.1 171.9 A 8 8 0 0 1 244 184.9" stroke="#f0a83a" strokeWidth="1.7" fill="none" opacity="0.9" />
-          {/* Brightest highlight on the face */}
-          <path d="M 248 174 Q 250 177 248 180 L 251 182" stroke="#ffcf6b" strokeWidth="1.4" fill="none" opacity="0.95" />
+          <path d="M 244.5 172.4 Q 247.4 174.6 247 179.5" stroke="#f0a83a" strokeWidth="1.4" fill="none" opacity="0.9" />
+          {/* Brightest highlight on the face: brow, nose, beard */}
+          <path d="M 245.6 175.6 L 246 176.6 L 248.2 179.8 L 246.3 180.3 M 246.5 182 Q 246.4 184 244.2 186" stroke="#ffcf6b" strokeWidth="0.9" fill="none" opacity="0.9" />
         </g>
       </g>
     </g>
