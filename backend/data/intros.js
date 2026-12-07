@@ -10,6 +10,15 @@
 // intro BEFORE its moment: a build intro opens as the build completes, ahead
 // of the building's pop-in and any popups.
 //
+// Two optional fields, for the ending (space_finale) only:
+//   playsAfterBuild    the exception to "before its moment": the building
+//                      appears as usual and WorldComplete (and any popups)
+//                      show first; the frontend opens the intro after them.
+//   showToPastPlayers  the migration exception: the intro is never marked
+//                      seen for a player who had already built its stage
+//                      before it existed — they see it once on their next
+//                      load.
+//
 // Intros never affect XP, resources, building or achievements.
 
 const { BUILD_STAGES } = require('./gameConfig');
@@ -23,6 +32,10 @@ const INTROS = [
   { id: 'city_summit', world: 'city', afterStage: 'skyscraper' },
   { id: 'space_landing', world: 'space', afterStage: 'landing-pad' },
   { id: 'space_reply', world: 'space', afterStage: 'comms-tower' },
+  {
+    id: 'space_finale', world: 'space', afterStage: 'command-tower',
+    playsAfterBuild: true, showToPastPlayers: true,
+  },
 ];
 
 const INTRO_IDS = INTROS.map((i) => i.id);
@@ -41,10 +54,11 @@ function triggerIndex(intro) {
 // once at least one building is built; a building intro once the player has
 // built that stage. A player standing exactly at the trigger (e.g. just built
 // the field) has passed it too: they finished that moment before intros
-// existed.
+// existed. An intro with showToPastPlayers is never counted as passed.
 function introsPassedAt(baseStageIndex) {
   const built = typeof baseStageIndex === 'number' ? baseStageIndex : -1;
   return INTROS.filter((intro) => {
+    if (intro.showToPastPlayers) return false;
     const at = triggerIndex(intro);
     return at === -1 ? built >= 0 : built >= at;
   }).map((intro) => intro.id);

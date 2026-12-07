@@ -68,6 +68,13 @@ export function markIntroSeenApi(token, introId) {
   return request(`/api/state/intros/${encodeURIComponent(introId)}/seen`, token, { method: 'POST' });
 }
 
+// Start a new cycle: the whole game starts over from the camp (only once
+// every building stands — the backend checks that itself; it takes no body)
+// and returns the reset state with cycle raised by one.
+export function newCycleApi(token) {
+  return request('/api/state/new-cycle', token, { method: 'POST' });
+}
+
 // Ask the AI assistant. mode: 'greeting' | 'advice' | 'question' | 'daily_challenge'.
 // `holiday` is the currently active holiday id (or null), so the backend can
 // fold a holiday touch into its reply without the frontend ever writing game state.

@@ -530,4 +530,59 @@ router.post('/build', async (req, res, next) => {
   }
 });
 
+// POST /api/state/new-cycle — start the game over from the camp, once every
+// building stands. Takes nothing from the body: the server checks on its own
+// that the game is complete, and the reset is a single atomic update that
+// matches only while it still is (so two racing requests reset once, and a
+// player who isn't finished gets 400).
+// Reset: XP, resources, buildings, tasks, streak, achievements, the
+// companion's chat and the seen intros (so the story starts again with
+// medieval_awakening). Kept: clerkUserId, introsKnown (so the intro
+// migration doesn't mark the new round's intros seen), and cycle, which
+// goes up by one (a document from before cycle existed counts as cycle 1).
+const LAST_STAGE_INDEX = BUILD_STAGES.length - 1;
+router.post('/new-cycle', async (req, res, next) => {
+  try {
+    const state = await getOrCreateState(req.userId);
+    if (!state) {
+      return res.status(401).json({ error: 'Not authenticated' });
+    }
+    if (state.baseStageIndex !== LAST_STAGE_INDEX) {
+      return res.status(400).json({ error: 'Game not completed' });
+    }
+
+    // An update pipeline, so cycle can default to 1 on documents without it;
+    // the reset values are $literal so nothing in them is read as an
+    // expression.
+    const updated = await PlayerState.findOneAndUpdate(
+      { clerkUserId: req.userId, baseStageIndex: LAST_STAGE_INDEX },
+      [
+        {
+          $set: {
+            totalXp: { $literal: 0 },
+            resources: { $literal: { wood: 0, stone: 0, food: 0 } },
+            baseStageIndex: { $literal: -1 },
+            missions: { $literal: [] },
+            streak: { $literal: 0 },
+            lastActiveDate: { $literal: null },
+            unlockedAchievements: { $literal: [] },
+            chatHistory: { $literal: [] },
+            seenIntros: { $literal: [] },
+            cycle: { $add: [{ $ifNull: ['$cycle', 1] }, 1] },
+          },
+        },
+      ],
+      // Mongoose 9 accepts an update pipeline only when asked to
+      { returnDocument: 'after', updatePipeline: true }
+    );
+
+    if (!updated) {
+      return res.status(400).json({ error: 'Game not completed' });
+    }
+    res.json(updated);
+  } catch (err) {
+    next(err);
+  }
+});
+
 module.exports = router;

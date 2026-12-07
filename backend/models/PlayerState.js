@@ -43,10 +43,13 @@ const playerStateSchema = new mongoose.Schema(
     // here. Missing on documents from before this field existed (treated as
     // knowing the original medieval intros) — no Mongoose default, for the
     // same reason as seenIntros.
-    // The coming round reset (part 3) empties only seenIntros and leaves
-    // introsKnown alone, so this migration doesn't mark the reset player's
-    // intros as seen again.
+    // The cycle reset (POST /api/state/new-cycle) empties seenIntros but
+    // leaves introsKnown alone, so this migration doesn't mark the reset
+    // player's intros as seen again.
     introsKnown: { type: [String], default: undefined },
+    // Which round of the game this is: 1 for the first, +1 each time a
+    // player who has built everything starts a new cycle. Never reset.
+    cycle: { type: Number, default: 1 },
   },
   { timestamps: true }
 );
