@@ -242,6 +242,27 @@ export function NeonScene() {
 }
 
 // ---------------------------------------------------------------------------
+// A tall neon sign hung off a building's corner, seen far off: a dark
+// board on two brackets, its glowing tube outline and a column of tube
+// letters (only bars at this distance), and a soft glow around it. (x, y)
+// is the board's top left, h its height; the brackets reach right to the
+// wall at x + 22.
+function NeonBlade({ x, y, h, colour }) {
+  const n = Math.floor((h - 16) / 16);
+  return (
+    <g>
+      <rect x={x - 8} y={y - 8} width="32" height={h + 16} rx="8" fill={colour} opacity="0.1" />
+      <rect x={x + 16} y={y + 10} width="8" height="3" fill="#0c0b12" />
+      <rect x={x + 16} y={y + h - 14} width="8" height="3" fill="#0c0b12" />
+      <rect x={x} y={y} width="16" height={h} rx="2" fill="#0a0912" stroke="#1e1a27" strokeWidth="1.5" />
+      <rect x={x + 2.5} y={y + 2.5} width="11" height={h - 5} rx="1.5" fill="none" stroke={colour} strokeWidth="1.5" opacity="0.85" />
+      {Array.from({ length: n }, (_, i) => (
+        <rect key={i} x={x + 5} y={y + 9 + i * 16} width="6" height="8" rx="1" fill="none" stroke={colour} strokeWidth="1.5" opacity="0.75" />
+      ))}
+    </g>
+  );
+}
+
 // city_static — night on a rooftop, the neon city below.
 //  0–8 s   the survivor tunes an old shortwave radio: only static on its
 //          screen
@@ -330,9 +351,18 @@ export function StaticScene() {
         {skyline.map((b) => (
           <Building key={b.seed} {...b} ground={570} fill="#120f1e" lit={0.45} seed={b.seed} glow={b.seed % 2 ? PINK : CYAN} />
         ))}
-        <rect x="540" y="350" width="4" height="150" fill={PINK} opacity="0.7" />
-        <rect x="1300" y="370" width="4" height="130" fill={CYAN} opacity="0.7" />
-        <rect x="160" y="436" width="120" height="14" fill={GOLD} opacity="0.35" />
+        {/* neon signs: two tall ones hung off building corners (on
+            brackets, clear of the windows), a billboard on a roof */}
+        <NeonBlade x={500} y={352} h={130} colour={PINK} />
+        <NeonBlade x={1130} y={372} h={110} colour={CYAN} />
+        <g>
+          <rect x="178" y="392" width="4" height="30" fill="#0c0b12" />
+          <rect x="268" y="392" width="4" height="30" fill="#0c0b12" />
+          <rect x="162" y="372" width="126" height="24" rx="2" fill="#0a0912" stroke="#1e1a27" strokeWidth="2" />
+          <rect x="158" y="368" width="134" height="32" rx="4" fill={GOLD} opacity="0.1" />
+          <rect x="168" y="378" width="114" height="12" rx="2" fill="none" stroke={GOLD} strokeWidth="2" opacity="0.75" />
+          <path d="M 186 384 L 264 384" stroke={GOLD} strokeWidth="2" strokeDasharray="10 6" opacity="0.6" />
+        </g>
 
         {/* the roof: parapet at the back, the deck, a water tank and a vent */}
         <rect x="-200" y="556" width="2000" height="10" fill="#26222f" />
