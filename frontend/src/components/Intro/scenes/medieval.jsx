@@ -135,8 +135,9 @@ export function AwakeningScene() {
 // whose building triggers this intro, comes after it).
 //  0–4 s   the survivor at the edge of the field
 //  4–10 s  villagers (IntroVillager: a woman, an old man, a child, a farmer)
-//          come out of the forest edge toward the light, striding as they
-//          walk and standing still once they arrive
+//          come out of the forest edge toward the light, seen from the side
+//          as they walk (a stride like city_neon's), turning to face the
+//          camp once they arrive
 //  10–14 s they reach the camp; one raises a hand in greeting
 //  14–18 s the star flashes in the sky
 // ---------------------------------------------------------------------------
@@ -191,16 +192,22 @@ export function NeighboursScene() {
         <IntroSurvivor pose="stand" />
       </g>
 
-      {/* newcomers walking in from the forest edge */}
+      {/* newcomers walking in from the forest edge: seen from the side while
+          they walk, turning to face the camp once they arrive */}
       <g className="intro-nb-walk">
         {newcomers.map((n, i) => (
           <g key={i} transform={`translate(${n.x}, ${n.y}) scale(${n.s})`}>
-            <IntroVillager
-              look={n.look}
-              waving={n.waving}
-              armClass="intro-nb-wave"
-              legClasses={['intro-nb-leg', 'intro-nb-leg intro-nb-leg--b']}
-            />
+            <g className="intro-nb-walking">
+              <IntroVillager
+                look={n.look}
+                pose="walk"
+                legClasses={['intro-nb-leg', 'intro-nb-leg intro-nb-leg--b']}
+                armClasses={['intro-nb-arm', 'intro-nb-arm intro-nb-arm--b']}
+              />
+            </g>
+            <g className="intro-nb-standing">
+              <IntroVillager look={n.look} waving={n.waving} armClass="intro-nb-wave" />
+            </g>
           </g>
         ))}
       </g>

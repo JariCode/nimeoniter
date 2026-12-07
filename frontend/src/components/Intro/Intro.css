@@ -271,20 +271,49 @@
   58%, 100% { transform: translateX(0); opacity: 1; }
 }
 
-/* a walking stride while they come in (22–58% of the timeline): each leg
-   swings from the hip, the two in opposite phase, both ending straight */
-.intro-nb-leg {
+/* the stride while they walk in (22–58%), seen from the side — the same
+   stride as city_neon's: each leg swings from the hip and each arm from
+   the shoulder, the near ones in the opposite phase, the arm opposite its
+   leg; all end straight at 58% */
+.intro-nb-leg,
+.intro-nb-arm {
   transform-box: fill-box;
   transform-origin: 50% 0%;
   animation: intro-nb-leg calc(var(--intro-len) * 0.045) ease-in-out calc(var(--intro-len) * 0.22) 8;
 }
-.intro-nb-leg--b {
+.intro-nb-arm {
+  animation-name: intro-nb-arm;
+}
+.intro-nb-leg--b,
+.intro-nb-arm--b {
   animation-direction: reverse;
 }
 @keyframes intro-nb-leg {
   0%, 100% { transform: rotate(0deg); }
-  25%      { transform: rotate(16deg); }
-  75%      { transform: rotate(-16deg); }
+  25%      { transform: rotate(-22deg); }
+  75%      { transform: rotate(22deg); }
+}
+@keyframes intro-nb-arm {
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(30deg); }
+  75%      { transform: rotate(-30deg); }
+}
+/* walking (side view) until they arrive at 58%, then standing, facing the
+   camp; the key frame (reduced motion) is the standing group */
+.intro-nb-walking {
+  opacity: 0;
+  animation: intro-nb-walking var(--intro-len) linear both;
+}
+@keyframes intro-nb-walking {
+  0%, 57.5%   { opacity: 1; }
+  58%, 100%   { opacity: 0; }
+}
+.intro-nb-standing {
+  animation: intro-nb-standing var(--intro-len) linear both;
+}
+@keyframes intro-nb-standing {
+  0%, 57.5%   { opacity: 0; }
+  58%, 100%   { opacity: 1; }
 }
 
 /* arm down while walking, raised in greeting on arrival (pivot: shoulder,
