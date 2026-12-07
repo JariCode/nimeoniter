@@ -993,15 +993,13 @@ function App() {
             </UserButton>
           </div>
 
-          {/* Initial load: only the loading view, no game yet — whether the
-              game-start intro comes first is only known once the state has
-              loaded, so nothing of the game is shown before that. */}
+          {/* Initial load: only the full-screen loading view, no game yet —
+              whether the game-start intro comes first is only known once the
+              state has loaded, so nothing of the game is shown before that.
+              It covers the header and user menu like an intro overlay, and
+              is replaced in the same render by the intro or the game. */}
           {isSignedIn && !stateLoaded ? (
-            <div className="app" style={{ display: 'block', maxWidth: '720px' }}>
-              <div className="app-right">
-                <BaseLoading waking={wakingUp} />
-              </div>
-            </div>
+            <BaseLoading fullscreen waking={wakingUp} />
           ) : (
             <div className="app">
               <div className="app-left">

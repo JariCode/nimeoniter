@@ -11,7 +11,39 @@ import './BaseLoading.css';
 // "waking" threshold App.jsx tracks (a few seconds), the backend — hosted
 // on Render's free tier — is most likely cold-starting, so an explanatory
 // line and a soft glow pulse are added without removing the spinner.
-function BaseLoading({ waking }) {
+//
+// `fullscreen`: the initial load before anything of the game is shown —
+// a full-screen dark view (same background and layer as the intro overlay,
+// above the header and Clerk's user menu) with only the spinner, glow and
+// message, no world window or title. The .base-loading/.base-loading-message
+// classes stay the same, since the Robot tests look for them.
+function BaseLoading({ waking, fullscreen = false }) {
+  const panel = (
+    <div className="base-loading-panel">
+      <div className="base-loading-glow" aria-hidden="true" />
+      <div className="base-loading-spinner" aria-hidden="true" />
+      {waking && (
+        <p className="base-loading-message">
+          Waking up the server&hellip; this can take a moment.
+        </p>
+      )}
+    </div>
+  );
+
+  if (fullscreen) {
+    return (
+      <div className="base-loading-screen">
+        <div
+          className={`base-loading base-loading--fullscreen${waking ? ' base-loading--waking' : ''}`}
+          role="status"
+          aria-live="polite"
+        >
+          {panel}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       className={`base-loading${waking ? ' base-loading--waking' : ''}`}
@@ -23,15 +55,7 @@ function BaseLoading({ waking }) {
       <div className="base-loading-frame">
         <svg viewBox="0 0 400 300" className="base-loading-svg" aria-hidden="true" />
 
-        <div className="base-loading-panel">
-          <div className="base-loading-glow" aria-hidden="true" />
-          <div className="base-loading-spinner" aria-hidden="true" />
-          {waking && (
-            <p className="base-loading-message">
-              Waking up the server&hellip; this can take a moment.
-            </p>
-          )}
-        </div>
+        {panel}
 
         {/* Reserves the same vertical space .base-world-stage takes in the
             loaded view (margin-top + line height) so the build bar below

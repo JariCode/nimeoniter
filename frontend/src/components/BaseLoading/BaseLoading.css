@@ -66,9 +66,40 @@
   visibility: hidden;
 }
 
+/* Full-screen variant (initial load): the same background and layer as
+   .intro-overlay in Intro.css — above the header and Clerk's user menu
+   (1000), below the portrait RotateNotice (100000) and the legal modal —
+   so the switch to the Awakening intro is dark to dark, with no flash. */
+.base-loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  background: #04050a;
+  overflow: hidden;
+}
+
+.base-loading--fullscreen {
+  position: absolute;
+  inset: 0;
+  /* overrides the column/flex sizing App.css gives .base-loading */
+  width: auto;
+  height: auto;
+  animation: base-loading-fade-in 0.6s ease-out;
+}
+
+.base-loading--fullscreen .base-loading-message {
+  max-width: 280px;
+}
+
+@keyframes base-loading-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .base-loading-spinner,
-  .base-loading-glow {
+  .base-loading-glow,
+  .base-loading--fullscreen {
     animation: none;
   }
 }
