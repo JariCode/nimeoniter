@@ -621,9 +621,16 @@ function App() {
       setCycleBusy(false);
     }
   }
-  // The ending has been seen: BaseStatus offers NEW CYCLE where Build was.
-  const endingSeen = introTriggers.some((i) => i.playsAfterBuild &&
-    ((Array.isArray(seenIntros) && seenIntros.includes(i.id)) || introsDoneThisSession.includes(i.id)));
+  // The ending has been seen: BaseStatus offers NEW CYCLE where Build was,
+  // and the ark's star is gone from the world's sky. Only once the game is
+  // also complete (its stage built): a "seen" mark alone (seeded or left in
+  // a reset state) must not hide the star before the game has been won.
+  const endingSeen = introTriggers.some((i) => {
+    if (!i.playsAfterBuild) return false;
+    const at = buildStages.findIndex((s) => s.key === i.afterStage);
+    if (at === -1 || baseStageIndex < at) return false;
+    return (Array.isArray(seenIntros) && seenIntros.includes(i.id)) || introsDoneThisSession.includes(i.id);
+  });
 
   // A building still held back by its intro is hidden from the world view
   // (and with it the residents arriving with it). The world itself follows
