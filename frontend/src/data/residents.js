@@ -47,6 +47,13 @@
 //   layer     optional 'street': drawn in the street layer, before the
 //             vehicles (for figures standing behind the car lane)
 //   drive     vehicles only: { duration, delay } of the drive-by loop (s)
+//   walkIn    optional: on arrival the figure walks this far (local units,
+//             before its scale) from behind into its spot. Only given where
+//             that path is clear: residents draw after every building, so a
+//             walk may pass in front of buildings standing farther back
+//             (base y above the figure's feet) but never across one standing
+//             nearer, nor through thin air off a balcony or roof. Without it
+//             the figure fades in with one short step.
 
 export const ALL_DAY = ['dawn', 'day', 'dusk', 'night'];
 export const DAYTIME = ['dawn', 'day', 'dusk'];
@@ -100,6 +107,7 @@ export const RESIDENTS = [
     id: 'medieval-water-carrier',
     world: 'medieval', building: 'well', arrivesWith: 'field', role: 'water-carrier', kind: 'person',
     x: 30, y: 294, scale: 1.35,
+    walkIn: 45, // off the left edge, past the well's front (base y290)
     times: DAYTIME, rain: 'shelter',
   },
   {
@@ -107,6 +115,7 @@ export const RESIDENTS = [
     id: 'medieval-farmer',
     world: 'medieval', building: 'field', role: 'farmer', kind: 'person',
     x: 165, y: 260, scale: 1.35,
+    walkIn: 45, // from left of the field, in front of the hut (base y256)
     times: WORKING_HOURS, rain: 'shelter',
   },
   {
@@ -119,6 +128,7 @@ export const RESIDENTS = [
     id: 'medieval-sack-carrier',
     world: 'medieval', building: 'storage', role: 'sack-carrier', kind: 'person',
     x: 374, y: 297, scale: 1.3, flip: true,
+    walkIn: 45, // in from the right edge, in front of the watchtower (base y280)
     times: DAYTIME,
     indoor: { x: 324.4, y: 255, scale: 0.95 },
   },
@@ -149,11 +159,15 @@ export const RESIDENTS = [
     times: ALL_DAY,
   },
   {
-    // Seated in the diner's right window, in the part the theater roof
-    // doesn't reach (roof edge passes y~192 at x291).
+    // Seated in the diner's right window (inner pane x282-313 y176-195),
+    // shoulders on the window's bottom edge so the sill cuts them off as if
+    // behind a table, sized to fill the pane. Drawn in the street layer —
+    // after the diner, before the theater — so once the theater is built its
+    // roof covers the lower right of the window and the figure with it,
+    // instead of the figure floating on top of the roof.
     id: 'city-diner-customer',
     world: 'city', building: 'diner', role: 'diner-customer', kind: 'window-person',
-    x: 287, y: 191, scale: 1.1,
+    x: 292, y: 195, scale: 1.6, layer: 'street', flip: true, // cup on the left, clear of the roof
     times: DAYTIME,
   },
   {
@@ -162,6 +176,7 @@ export const RESIDENTS = [
     id: 'city-shopper-1',
     world: 'city', building: 'shop', role: 'shopper', kind: 'person', variant: 0,
     x: 150, y: 289, scale: 1.4, flip: true,
+    walkIn: 40, // from x~206: stops short of the sign (x214+, nearer)
     times: WORKING_HOURS, rain: 'shelter',
   },
   {
@@ -179,12 +194,14 @@ export const RESIDENTS = [
     id: 'city-theater-queue-1',
     world: 'city', building: 'theater', role: 'theater-goer', kind: 'person', variant: 0,
     x: 342, y: 276, scale: 1.35, flip: true,
+    walkIn: 45, // from the right, in front of the theater (base y268)
     times: ['day', 'dusk', 'night'],
   },
   {
     id: 'city-theater-queue-2',
     world: 'city', building: 'theater', role: 'theater-goer', kind: 'person', variant: 1,
     x: 326, y: 278, scale: 1.35, flip: true,
+    walkIn: 45, // from the right, in front of the theater (base y268)
     times: EVENING, rain: 'shelter',
   },
   {
@@ -263,6 +280,7 @@ export const RESIDENTS = [
     id: 'space-astronaut',
     world: 'space', building: 'landing-pad', role: 'astronaut', kind: 'astronaut',
     x: 172, y: 262, scale: 1.35,
+    walkIn: 25, // from x~138: stops short of the greenhouse (to x129, nearer)
     times: DAYTIME, storm: 'shelter',
   },
   {
@@ -280,6 +298,7 @@ export const RESIDENTS = [
     id: 'space-garden-robot',
     world: 'space', building: 'greenhouse', role: 'garden-robot', kind: 'robot',
     x: 82, y: 292, scale: 2.3, flip: true,
+    walkIn: 20, // from x~128, in front of the greenhouse ring (base y278)
     times: DAYTIME,
   },
   {

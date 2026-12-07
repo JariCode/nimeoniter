@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import './Residents.css';
 import { RESIDENTS, RAIN_WEATHER, STORM_CONDITIONS } from '../../data/residents';
 
@@ -160,13 +161,19 @@ function Shadow({ rx = 5 }) {
   return <ellipse cx="0" cy="0.4" rx={rx} ry="1.2" fill="#000" opacity="0.35" />;
 }
 
+// Each leg is its own group so the walk-in (.resident-walk-in) can swing it
+// from the hip; standing still they are untouched.
 function Legs({ fill }) {
   return (
     <>
-      <rect x="-2.6" y="-9" width="2.2" height="9" rx="0.8" fill={fill} />
-      <rect x="0.4" y="-9" width="2.2" height="9" rx="0.8" fill={fill} />
-      <ellipse cx="-1.4" cy="-0.3" rx="1.7" ry="0.8" fill="#15110a" />
-      <ellipse cx="1.8" cy="-0.3" rx="1.7" ry="0.8" fill="#15110a" />
+      <g className="resident-leg resident-leg--a">
+        <rect x="-2.6" y="-9" width="2.2" height="9" rx="0.8" fill={fill} />
+        <ellipse cx="-1.4" cy="-0.3" rx="1.7" ry="0.8" fill="#15110a" />
+      </g>
+      <g className="resident-leg resident-leg--b">
+        <rect x="0.4" y="-9" width="2.2" height="9" rx="0.8" fill={fill} />
+        <ellipse cx="1.8" cy="-0.3" rx="1.7" ry="0.8" fill="#15110a" />
+      </g>
     </>
   );
 }
@@ -668,8 +675,39 @@ function ResidentFigure({ r, kind, tod, holiday }) {
   }
 }
 
+// How long newcomers keep their arrival animation (the longest one, the
+// walk-in: delay + walk, see Residents.css). App clears justBuilt as soon as
+// the building's own pop is over (~0.9 s), so the arrival is remembered here
+// for its full length instead of being cut off mid-way.
+const ARRIVE_MS = 3200;
+
+// How a newcomer arrives: people, astronauts and robots with a clear path
+// (`walkIn`) walk in from behind, in the direction they face; the others
+// fade in with one short step; the drone flies in; a figure in a window just
+// fades in, as if the light came on.
+function arriveClass(r, kind) {
+  if (kind === 'window-person' || kind === 'silhouette') return 'resident-fade-in';
+  if (kind === 'drone') return 'resident-fly-in';
+  return r.walkIn ? 'resident-walk-in' : 'resident-walk-in resident-walk-in--step';
+}
+
 function Residents({ layer = 'front', world, has, tod, weather, condition, holiday, justBuilt }) {
   const env = { world, tod, weather, condition };
+
+  // The building whose newcomers are arriving right now: picked up when
+  // justBuilt changes (during render, React's "adjust state on prop change"
+  // pattern) and kept for ARRIVE_MS.
+  const [seenBuilt, setSeenBuilt] = useState(justBuilt);
+  const [arriving, setArriving] = useState(justBuilt ?? null);
+  if (justBuilt !== seenBuilt) {
+    setSeenBuilt(justBuilt);
+    if (justBuilt) setArriving(justBuilt);
+  }
+  useEffect(() => {
+    if (!arriving) return undefined;
+    const t = setTimeout(() => setArriving(null), ARRIVE_MS);
+    return () => clearTimeout(t);
+  }, [arriving]);
 
   // Each resident is either out (own figure at its own spot), inside behind
   // a lit window (its `indoor` silhouette), or not shown at all. Vehicles
@@ -688,8 +726,8 @@ function Residents({ layer = 'front', world, has, tod, weather, condition, holid
 
   const renderOne = ({ r, kind, place }) => {
     const anchor = kind === 'robot' ? ROBOT_HEAD_TOP[r.role] : HEAD_TOP[kind];
-    // pops in with its own building, or with the one it arrives with
-    const arrive = justBuilt === r.building || (r.arrivesWith && justBuilt === r.arrivesWith);
+    // arrives with its own building, or with the one it arrives with
+    const arrive = arriving && (arriving === r.building || (r.arrivesWith && arriving === r.arrivesWith));
     return (
       <g
         key={`${r.id}-${kind}`}
@@ -697,14 +735,24 @@ function Residents({ layer = 'front', world, has, tod, weather, condition, holid
         className={`resident resident--${r.role}`}
         data-resident={r.id}
       >
-        <g className={arrive ? 'resident-arrive' : undefined}>
-          <g transform={r.flip ? 'scale(-1, 1)' : undefined}>
-            <ResidentFigure r={r} kind={kind} tod={tod} holiday={holiday} />
-            {anchor && holiday && (
-              <g transform={`translate(0, ${anchor.y}) scale(${anchor.s})`}>
-                <HolidayAccessory holiday={holiday} sink={anchor.sink} />
-              </g>
-            )}
+        {/* the arrival sits inside the flip, so "from behind" is always
+            against the way the figure faces */}
+        <g transform={r.flip ? 'scale(-1, 1)' : undefined}>
+          {/* two nested groups: the outer one moves (walks / flies / fades)
+              the figure in, the inner one bobs its steps — separate
+              elements, as one element can only run one transform animation */}
+          <g
+            className={arrive ? arriveClass(r, kind) : undefined}
+            style={arrive && r.walkIn ? { '--walk-in': `${-r.walkIn}px` } : undefined}
+          >
+            <g className={arrive ? 'resident-arrive-step' : undefined}>
+              <ResidentFigure r={r} kind={kind} tod={tod} holiday={holiday} />
+              {anchor && holiday && (
+                <g transform={`translate(0, ${anchor.y}) scale(${anchor.s})`}>
+                  <HolidayAccessory holiday={holiday} sink={anchor.sink} />
+                </g>
+              )}
+            </g>
           </g>
         </g>
       </g>

@@ -5,15 +5,80 @@
 
 /* A resident of a just-finished building steps in after the building's own
    pop-in (.building-pop, 0.9s) has mostly played. */
-.resident-arrive {
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  animation: resident-arrive 1.5s ease-out both;
+/* Newcomers arriving with their building. They start once the building's
+   own pop (~0.9 s) is under way, so the building is seen first. The whole
+   arrival must fit in ARRIVE_MS (Residents.jsx).
+
+   Walk-in: from --walk-in (the resident's `walkIn`, local units before the
+   figure's scale; the group sits inside the flip, so negative x is always
+   behind), fading in over the first steps. --step: no clear path, so just
+   one short step while fading in. Inside it, .resident-arrive-step bobs the steps and
+   swings the legs from the hip. */
+.resident-walk-in {
+  animation: resident-walk-in 2.4s linear 0.5s both;
 }
-@keyframes resident-arrive {
-  0%, 50% { opacity: 0; transform: translateY(3px) scale(0.6); }
-  80%      { opacity: 1; transform: translateY(-1px) scale(1.05); }
-  100%     { opacity: 1; transform: translateY(0) scale(1); }
+.resident-walk-in--step {
+  animation: resident-walk-in-step 1.2s linear 0.5s both;
+}
+@keyframes resident-walk-in {
+  0%   { opacity: 0; transform: translateX(var(--walk-in, -45px)); }
+  15%  { opacity: 1; }
+  100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes resident-walk-in-step {
+  0%   { opacity: 0; transform: translateX(-8px); }
+  30%  { opacity: 1; }
+  100% { opacity: 1; transform: translateX(0); }
+}
+.resident-walk-in > .resident-arrive-step {
+  animation: resident-step-bob 0.6s ease-in-out 0.5s 4;
+}
+.resident-walk-in--step > .resident-arrive-step {
+  animation-iteration-count: 2;
+}
+@keyframes resident-step-bob {
+  0%, 50%, 100% { transform: translateY(0); }
+  25%, 75%      { transform: translateY(-0.7px); }
+}
+.resident-walk-in .resident-leg {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: resident-leg 0.6s ease-in-out 0.5s 4;
+}
+.resident-walk-in--step .resident-leg {
+  animation-iteration-count: 2;
+}
+.resident-walk-in .resident-leg--b {
+  animation-name: resident-leg-b;
+}
+@keyframes resident-leg {
+  0%, 50%, 100% { transform: rotate(0deg); }
+  25%           { transform: rotate(-22deg); }
+  75%           { transform: rotate(22deg); }
+}
+@keyframes resident-leg-b {
+  0%, 50%, 100% { transform: rotate(0deg); }
+  25%           { transform: rotate(22deg); }
+  75%           { transform: rotate(-22deg); }
+}
+
+/* A figure in a window: the light comes on. */
+.resident-fade-in {
+  animation: resident-fade-in 1.2s ease-out 0.6s both;
+}
+@keyframes resident-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* The drone flies in from above and settles. */
+.resident-fly-in {
+  animation: resident-fly-in 2s ease-out 0.5s both;
+}
+@keyframes resident-fly-in {
+  0%   { opacity: 0; transform: translate(-30px, -24px); }
+  30%  { opacity: 1; }
+  100% { opacity: 1; transform: translate(0, 0); }
 }
 
 /* Walking in place: a small steady bob (water carrier, sack carrier,
@@ -169,7 +234,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .resident-arrive, .resident-walk, .resident-axe, .resident-hoe, .resident-wave,
+  .resident-walk-in, .resident-arrive-step, .resident-leg, .resident-fade-in, .resident-fly-in,
+  .resident-walk, .resident-axe, .resident-hoe, .resident-wave,
   .resident-wrench, .resident-ticket, .resident-sparkle, .resident-heart,
   .resident-blink, .resident-spark, .resident-drop, .resident-drone, .resident-rotor,
   .resident-taxi-sign, .resident-drive {
