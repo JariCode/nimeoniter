@@ -23,6 +23,11 @@
 //   id        unique key
 //   world     'medieval' | 'city' | 'space'
 //   building  build-stage key; the resident only appears once has(building)
+//   arrivesWith optional build-stage key that must ALSO be built: the
+//             resident moves in only then (the first medieval villagers
+//             arrive together when the field is built — the
+//             medieval_neighbours story intro — so until then the survivor
+//             is alone)
 //   role      what it is/does (picks the drawing in Residents.jsx)
 //   kind      'person' | 'astronaut' | 'robot' | 'drone' | 'vehicle' |
 //             'window-person' (small figure seen through a window) |
@@ -76,7 +81,7 @@ export const RESIDENTS = [
     // the house's open right corner; indoors they show in the right window,
     // the one the hut doesn't cover.
     id: 'medieval-villager',
-    world: 'medieval', building: 'house', role: 'villager', kind: 'person',
+    world: 'medieval', building: 'house', arrivesWith: 'field', role: 'villager', kind: 'person',
     x: 130, y: 224, scale: 1.35, flip: true,
     times: DAYTIME, rain: 'shelter',
     indoor: { x: 110, y: 189.5, scale: 1.1 },
@@ -86,14 +91,14 @@ export const RESIDENTS = [
     // away from the field's corner post (x127). Head (x111-121) stays clear
     // of the villager's feet (x125-135, y224).
     id: 'medieval-woodcutter',
-    world: 'medieval', building: 'hut', role: 'woodcutter', kind: 'person',
+    world: 'medieval', building: 'hut', arrivesWith: 'field', role: 'woodcutter', kind: 'person',
     x: 116, y: 258, scale: 1.35, flip: true,
     times: WORKING_HOURS, rain: 'shelter',
   },
   {
     // In front of the well's stone rim, walking off with two buckets.
     id: 'medieval-water-carrier',
-    world: 'medieval', building: 'well', role: 'water-carrier', kind: 'person',
+    world: 'medieval', building: 'well', arrivesWith: 'field', role: 'water-carrier', kind: 'person',
     x: 30, y: 294, scale: 1.35,
     times: DAYTIME, rain: 'shelter',
   },

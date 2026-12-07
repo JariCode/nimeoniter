@@ -678,6 +678,7 @@ function Residents({ layer = 'front', world, has, tod, weather, condition, holid
   const shown = [];
   for (const r of RESIDENTS) {
     if (r.world !== world || !has(r.building)) continue;
+    if (r.arrivesWith && !has(r.arrivesWith)) continue;
     const inStreet = r.kind === 'vehicle' || r.layer === 'street';
     if (inStreet !== (layer === 'street')) continue;
     if (isOut(r, env)) shown.push({ r, kind: r.kind, place: r });
@@ -687,7 +688,8 @@ function Residents({ layer = 'front', world, has, tod, weather, condition, holid
 
   const renderOne = ({ r, kind, place }) => {
     const anchor = kind === 'robot' ? ROBOT_HEAD_TOP[r.role] : HEAD_TOP[kind];
-    const arrive = justBuilt === r.building;
+    // pops in with its own building, or with the one it arrives with
+    const arrive = justBuilt === r.building || (r.arrivesWith && justBuilt === r.arrivesWith);
     return (
       <g
         key={`${r.id}-${kind}`}
