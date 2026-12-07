@@ -1,0 +1,178 @@
+/* Residents of the base world (components/Residents/Residents.jsx).
+   Every animation here sits on an inner <g> that has no positioning
+   transform attribute of its own — the outer <g> holds translate/scale —
+   so the CSS transform never replaces the figure's placement. */
+
+/* A resident of a just-finished building steps in after the building's own
+   pop-in (.building-pop, 0.9s) has mostly played. */
+.resident-arrive {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: resident-arrive 1.5s ease-out both;
+}
+@keyframes resident-arrive {
+  0%, 50% { opacity: 0; transform: translateY(3px) scale(0.6); }
+  80%      { opacity: 1; transform: translateY(-1px) scale(1.05); }
+  100%     { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Walking in place: a small steady bob (water carrier, sack carrier,
+   shoppers). */
+.resident-walk {
+  animation: resident-walk 0.9s ease-in-out infinite;
+}
+@keyframes resident-walk {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-0.7px); }
+}
+
+/* Woodcutter's axe: raised back, then chopped down onto the log, pivoting
+   at the hands (bottom-left of the axe's own box). */
+.resident-axe {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: resident-axe 1.6s ease-in infinite;
+}
+@keyframes resident-axe {
+  0%, 100% { transform: rotate(-35deg); }
+  55%      { transform: rotate(-35deg); }
+  70%      { transform: rotate(55deg); }
+  85%      { transform: rotate(50deg); }
+}
+
+/* Farmer's hoe: a slow working rhythm, pivoting at the top grip. */
+.resident-hoe {
+  transform-box: fill-box;
+  transform-origin: 0% 0%;
+  animation: resident-hoe 2.4s ease-in-out infinite;
+}
+@keyframes resident-hoe {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(-14deg); }
+}
+
+/* A small wave of the raised arm (villager, astronaut), pivoting at the
+   shoulder. */
+.resident-wave {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: resident-wave 3.2s ease-in-out infinite;
+}
+@keyframes resident-wave {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  70%           { transform: rotate(14deg); }
+  80%           { transform: rotate(-6deg); }
+  90%           { transform: rotate(10deg); }
+}
+
+/* Solar technician tapping at the panel with the wrench. */
+.resident-wrench {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: resident-wrench 1.8s ease-in-out infinite;
+}
+@keyframes resident-wrench {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(-10deg); }
+}
+
+/* Theater ticket and casino chip catch the neon light now and then. */
+.resident-ticket,
+.resident-sparkle {
+  animation: resident-twinkle 2.2s ease-in-out infinite;
+}
+@keyframes resident-twinkle {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.45; }
+}
+
+/* Valentine's heart above the head, pulsing gently. */
+.resident-heart {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: resident-heart 2.6s ease-in-out infinite;
+}
+@keyframes resident-heart {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.15); }
+}
+
+/* Robot/drone status lights blink on a steady rhythm. */
+.resident-blink {
+  animation: resident-blink 1.6s ease-in-out infinite;
+}
+@keyframes resident-blink {
+  0%, 45%  { opacity: 1; }
+  55%, 95% { opacity: 0.15; }
+  100%     { opacity: 1; }
+}
+
+/* Repair robot's welding spark: quick irregular flashes. */
+.resident-spark {
+  animation: resident-spark 0.9s steps(1) infinite;
+}
+@keyframes resident-spark {
+  0%   { opacity: 1; }
+  20%  { opacity: 0.2; }
+  35%  { opacity: 0.9; }
+  60%  { opacity: 0; }
+  80%  { opacity: 0.7; }
+}
+
+/* Garden robot's water drop falls from the nozzle and fades. */
+.resident-drop {
+  animation: resident-drop 1.4s ease-in infinite;
+}
+@keyframes resident-drop {
+  0%   { transform: translateY(0); opacity: 0.9; }
+  80%  { transform: translateY(5px); opacity: 0.6; }
+  100% { transform: translateY(6px); opacity: 0; }
+}
+
+/* Drone circling near the comms mast; rotors blur. */
+.resident-drone {
+  animation: resident-drone 7s ease-in-out infinite;
+}
+@keyframes resident-drone {
+  0%, 100% { transform: translate(0, 0); }
+  25%      { transform: translate(-6px, -3px); }
+  50%      { transform: translate(3px, -6px); }
+  75%      { transform: translate(7px, -1px); }
+}
+.resident-rotor {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: resident-rotor 0.18s linear infinite;
+}
+@keyframes resident-rotor {
+  0%, 100% { transform: scaleX(1); }
+  50%      { transform: scaleX(0.35); }
+}
+
+/* Taxi roof sign lit from dusk on. */
+.resident-taxi-sign {
+  animation: resident-twinkle 2.8s ease-in-out infinite;
+}
+
+/* Cars drive across the whole street and leave off the right edge. The
+   base position is off-canvas (x -75), so with reduced motion the cars
+   simply stay out of view. */
+.resident-drive {
+  animation-name: resident-drive;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+}
+@keyframes resident-drive {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(520px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resident-arrive, .resident-walk, .resident-axe, .resident-hoe, .resident-wave,
+  .resident-wrench, .resident-ticket, .resident-sparkle, .resident-heart,
+  .resident-blink, .resident-spark, .resident-drop, .resident-drone, .resident-rotor,
+  .resident-taxi-sign, .resident-drive {
+    animation: none;
+  }
+}

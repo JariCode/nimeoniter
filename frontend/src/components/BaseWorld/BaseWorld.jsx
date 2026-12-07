@@ -1,5 +1,6 @@
 import './BaseWorld.css';
 import Survivor from '../Survivor/Survivor';
+import Residents from '../Residents/Residents';
 import { getTimeOfDay, SKY_STOPS, STAR_OPACITY, SKY_IS_RADIAL, CELESTIAL } from '../../data/timeOfDay';
 import { getSeason, GROUND_STOPS, SEASON_OVERLAY, FLOWERS, getWeather, WINTER_SNOWMAN } from '../../data/season';
 import { SPACE_SKY_STOPS, SPACE_GROUND_STOPS, getSpaceCondition } from '../../data/spaceEnv';
@@ -1326,18 +1327,27 @@ function BaseWorld({ stageKey, buildStages = [], justBuilt }) {
             left edge, the space world's hotel-slot equivalent */}
         {isSpace && has('lab') && <Lab justBuilt={justBuilt} />}
 
+        {/* DINER — right behind where the survivor stands with a coffee cup,
+            the city's version of the campfire hangout. Drawn before the
+            parked car/city survivor/drive-by cars (it stands behind all of
+            them); it doesn't overlap the shop, so drawing it before the
+            shop changes nothing there. */}
+        {isCity && has('diner') && <Diner justBuilt={justBuilt} />}
+
         {/* Parked car on the street, drawn after the apartment/hotel (so it
             sits in front of those, not swallowed by the hotel's tall glass
             footprint the way it was when it rendered before all mid-layer
             buildings) but before the shop. Faces right, toward the diner/
             survivor. Wrapped in a scale+reposition (pivoting on its own
-            ground-shadow anchor) to grow it and shift it left of the shop,
+            ground-shadow anchor, final 154,235 — parked toward the street's
+            back half so the drive-by cars pass in front of it; scale 1.3) to
+            shift it left of the shop,
             nudged back right a touch from its first left placement so it
             sits closer to the shop's corner — most of the car (cabin, both
             wheels, shadow) stays clear, with just its headlight/front edge
             tucking behind the shop's left edge. */}
         {isCity && has('street') && (
-          <g transform="translate(-174,-152.4) scale(1.6)">
+          <g transform="translate(-112.5,-88.7) scale(1.3)">
             <ellipse cx="205" cy="249" rx="22" ry="2.5" fill="#000" opacity="0.4" />
             <rect x="185" y="233" width="40" height="13" rx="2" fill="#26232f" stroke="#100f18" strokeWidth="0.7" />
             <rect x="195" y="224" width="20" height="9" rx="2" fill="#26232f" stroke="#100f18" strokeWidth="0.7" />
@@ -1349,13 +1359,24 @@ function BaseWorld({ stageKey, buildStages = [], justBuilt }) {
           </g>
         )}
 
+        {/* SURVIVOR (city) — stands in front of the diner holding its own
+            small coffee cup, toward the street's back half (feet y~231).
+            Drawn here, before the drive-by cars and the shop, so the cars
+            pass in front of it; the village/space survivor is drawn further
+            down, in the front layer. */}
+        {isCity && (
+          <g transform="translate(0, 10)">
+            <Survivor world={world} holiday={holiday} />
+          </g>
+        )}
+
+        {/* Drive-by cars (residents' street layer): in front of the parked
+            car and the city survivor, behind the shop/casino/theater. */}
+        <Residents layer="street" world={world} has={has} tod={tod} weather={weather} condition={condition} holiday={holiday} justBuilt={justBuilt} />
+
         {/* SHOP — small storefront, lit awning and a neon window sign,
             tucked between the apartment and the hotel */}
         {isCity && has('shop') && <Shop justBuilt={justBuilt} />}
-
-        {/* DINER — right behind where the survivor sits with a coffee cup,
-            the city's version of the campfire hangout */}
-        {isCity && has('diner') && <Diner justBuilt={justBuilt} />}
 
         {/* SOLAR ARRAY — angled panels on ground struts, the space world's
             parked-car-street-prop equivalent */}
@@ -1674,11 +1695,13 @@ function BaseWorld({ stageKey, buildStages = [], justBuilt }) {
           </g>
         ))}
 
-        {/* SURVIVOR (always) — stands in front of the diner, holding its own
-            small coffee cup, when the world is 'city' */}
-        <g transform="translate(0, 20)">
-          <Survivor world={world} holiday={holiday} />
-        </g>
+        {/* SURVIVOR (village/space) — the city survivor is drawn earlier,
+            in the mid layer before the drive-by cars (see above). */}
+        {!isCity && (
+          <g transform="translate(0, 20)">
+            <Survivor world={world} holiday={holiday} />
+          </g>
+        )}
 
         {/* CAMPFIRE (medieval only) — right where the survivor stands. The
             city figure holds its own (reasonably sized) coffee cup, so
@@ -1890,6 +1913,7 @@ function BaseWorld({ stageKey, buildStages = [], justBuilt }) {
         {/* The landing ring stays on the pad but renders above buildings so
             their silhouettes do not cut through the holographic circle. */}
         {isSpace && has('landing-pad') && <LandingRing />}
+        <Residents layer="front" world={world} has={has} tod={tod} weather={weather} condition={condition} holiday={holiday} justBuilt={justBuilt} />
 
         {/* ===== SPACE CHRISTMAS: holo elves on the landing-pad deck =====
              Recognizable elf silhouette (pointed hat with pompom, round
@@ -2947,7 +2971,7 @@ function BaseWorld({ stageKey, buildStages = [], justBuilt }) {
               {/* coal eyes and carrot nose */}
               <circle cx="-1.4" cy="-26" r="0.7" fill="#1a1a1a" />
               <circle cx="1.4" cy="-26" r="0.7" fill="#1a1a1a" />
-              <path d="M 4 -25 L 9 -24.3 L 4 -23.6 Z" fill="#e2822a" />
+              <path d="M 0 -25 L 5 -24.3 L 0 -23.6 Z" fill="#e2822a" />
               {/* top hat */}
               <ellipse cx="0" cy="-29" rx="5" ry="1.3" fill="#1c1c1c" />
               <rect x="-3" y="-36" width="6" height="7" rx="1" fill="#1c1c1c" />
