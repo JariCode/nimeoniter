@@ -68,8 +68,9 @@ export const RAIN_WEATHER = ['rain', 'thunder'];
 export const STORM_CONDITIONS = ['solarflare', 'cosmicstorm'];
 
 // Visibility rules in short (see `times` / `rain` / `storm` below):
-//  - Medieval and space: at night only the watchtower guard is outside;
-//    everyone else is either gone or shows as a window silhouette.
+//  - Night: in medieval only the watchtower guard is outside; in space the
+//    robots and the drone are also out, as they work around the clock.
+//    Everyone else is either gone or shows as a window silhouette.
 //  - City: theater and casino are busiest at dusk/night, diner and shop by
 //    day.
 //  - Rain/thunder: fewer people outside.
@@ -299,21 +300,21 @@ export const RESIDENTS = [
     world: 'space', building: 'greenhouse', role: 'garden-robot', kind: 'robot',
     x: 82, y: 292, scale: 2.3, flip: true,
     walkIn: 20, // from x~128, in front of the greenhouse ring (base y278)
-    times: DAYTIME,
+    times: ALL_DAY,
   },
   {
     // Up on the reactor housing's flat roof, right of the command tower.
     id: 'space-repair-robot',
     world: 'space', building: 'reactor', role: 'repair-robot', kind: 'robot',
     x: 375, y: 188, scale: 1.8, flip: true,
-    times: DAYTIME,
+    times: ALL_DAY,
   },
   {
     // Circling the comms mast, right of its dish.
     id: 'space-drone',
     world: 'space', building: 'comms-tower', role: 'drone', kind: 'drone',
     x: 152, y: 92, scale: 2.0,
-    times: DAYTIME,
+    times: ALL_DAY,
   },
   {
     // Crew in two habitat portholes the lab/greenhouse don't cover.
