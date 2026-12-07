@@ -204,7 +204,10 @@ const BUTTERFLIES = [
 // that world empty rather than the previous one.
 // arkLanded: the ending (space_finale) has been seen — the ark has come
 // down, so its star is gone from the sky (a new cycle brings it back).
-function BaseWorld({ stageKey, buildStages = [], justBuilt, hiddenKey = null, arkLanded = false }) {
+// arkCalling: the game is complete and the ending waits for the player
+// (BaseStatus' ANSWER THE SIGNAL): the star is bigger and pulses harder, with
+// a ring of light going out from it.
+function BaseWorld({ stageKey, buildStages = [], justBuilt, hiddenKey = null, arkLanded = false, arkCalling = false }) {
   const built = builtCountFromKey(buildStages, stageKey);
   const has = (key) => key !== hiddenKey && buildStages.slice(0, built).some((s) => s.key === key);
 
@@ -464,11 +467,14 @@ function BaseWorld({ stageKey, buildStages = [], justBuilt, hiddenKey = null, ar
         {/* The ark's star (see ARK_STAR) — drawn like the intros' ArkStar */}
         {!arkLanded && (isSpace || starOp > 0) && (
           <g
-            transform={`translate(${ARK_STAR.x}, ${ARK_STAR.y}) scale(${ARK_STAR_SIZE[world] ?? ARK_STAR_SIZE.medieval})`}
+            transform={`translate(${ARK_STAR.x}, ${ARK_STAR.y}) scale(${(ARK_STAR_SIZE[world] ?? ARK_STAR_SIZE.medieval) * (arkCalling ? 1.5 : 1)})`}
             opacity={isSpace ? 1 : starOp}
             data-testid="ark-star"
           >
-            <g className="ark-star-pulse">
+            {arkCalling && (
+              <circle r="30" fill="none" stroke="#cfe6ff" strokeWidth="1.5" className="ark-star-ring" />
+            )}
+            <g className={arkCalling ? 'ark-star-pulse ark-star-pulse--calling' : 'ark-star-pulse'}>
               <circle r="34" fill="url(#arkStarHalo)" />
               <path d="M 0 -22 L 2 -2 L 22 0 L 2 2 L 0 22 L -2 2 L -22 0 L -2 -2 Z" fill="#cfe6ff" opacity="0.8" />
               <circle r="5" fill="#e6f3ff" />

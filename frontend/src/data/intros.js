@@ -30,8 +30,10 @@
 //                 intro fades out) and doesn't pop in. Leave it out for
 //                 intros that don't show their building finished.
 //   ending        optional: true for the game's ending (space_finale). It
-//                 plays after its building (backend playsAfterBuild: after
-//                 WorldComplete and the popups), and is followed by the
+//                 plays after its building (backend playsAfterBuild): once
+//                 WorldComplete and the popups have gone, the player
+//                 starts it with BaseStatus' ANSWER THE SIGNAL button (the
+//                 star in the world pulses, calling). It is followed by the
 //                 credits and the CONTINUE / NEW CYCLE choice
 //                 (components/Intro/Finale.jsx). It is marked seen when the
 //                 credits end or are skipped.

@@ -120,6 +120,25 @@
   0%, 100% { transform: scale(1);    opacity: 0.85; }
   50%      { transform: scale(1.22); opacity: 1; }
 }
+/* the ending waits for the player (arkCalling): faster and stronger, and a
+   ring of light goes out from the star with every beat */
+.ark-star-pulse--calling {
+  animation: ark-star-calling 1.8s ease-in-out infinite;
+}
+@keyframes ark-star-calling {
+  0%, 100% { transform: scale(1);   opacity: 0.8; }
+  50%      { transform: scale(1.5); opacity: 1; }
+}
+.ark-star-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: ark-star-ring 1.8s ease-out infinite;
+}
+@keyframes ark-star-ring {
+  0%   { transform: scale(0.5); opacity: 0.7; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
 
 /* Rain: fast, near-vertical streaks falling straight through the scene */
 .rain-drop {
@@ -616,7 +635,8 @@
   .valentine-heart-float, .valentine-garland-heart, .valentine-heart-glow,
   .easter-egg-sway, .neon-pulse, .skyscraper-beacon, .coffee-steam, .neon-sign-buzz,
   .solar-flare-pulse, .meteor-shower-streak, .cosmic-storm-pulse, .cosmic-storm-flash, .eclipse-rim-glow,
-  .reactor-pulse, .hologram-flicker, .hologram-scan-sweep, .ark-star-pulse {
+  .reactor-pulse, .hologram-flicker, .hologram-scan-sweep, .ark-star-pulse,
+  .ark-star-pulse--calling, .ark-star-ring {
     animation: none;
   }
 }

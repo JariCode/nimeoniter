@@ -13,7 +13,9 @@
 // Two optional fields, for the ending (space_finale) only:
 //   playsAfterBuild    the exception to "before its moment": the building
 //                      appears as usual and WorldComplete (and any popups)
-//                      show first; the frontend opens the intro after them.
+//                      show first; then the player starts the intro from
+//                      the frontend (ANSWER THE SIGNAL), as Build moves on to
+//                      a new world.
 //   showToPastPlayers  the migration exception: the intro is never marked
 //                      seen for a player who had already built its stage
 //                      before it existed — they see it once on their next

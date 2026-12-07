@@ -51,9 +51,6 @@ const REVEAL_WORD_MS = 70;
 // in full, not behind the intro's fade).
 const POP_MS = 900;
 const POP_PAUSE_MS = 700;
-// The ending (an intro with playsAfterBuild) opens this long after
-// WorldComplete and the popups of its build have gone.
-const ENDING_PAUSE_MS = 1500;
 
 function App() {
   // Check Clerk authentication status
@@ -416,10 +413,6 @@ function App() {
       if (isWorldFinalStage(buildStages, builtKey)) {
         setWorldCompleteShown(true);
       }
-      // The ending comes after this build's WorldComplete and popups (set in
-      // the same render as they are, so it can't open ahead of them).
-      const endingIntro = endingDueOnBuild(builtKey);
-      if (endingIntro) setEndingWait(endingIntro);
     } catch (err) {
       console.error('Build failed:', err);
     }
@@ -473,8 +466,8 @@ function App() {
   // { key, popping }
   const [heldBuilt, setHeldBuilt] = useState(null);
   // The unseen intro (if any) that building `key` triggers.
-  // An intro with playsAfterBuild (the ending) is not one of these: it
-  // plays after its building, see endingWait below.
+  // An intro with playsAfterBuild (the ending) is not one of these: the
+  // player starts it, see endingStarted below.
   function introDueOnBuild(key) {
     if (!Array.isArray(seenIntros)) return null;
     const intro = introTriggers.find((i) =>
@@ -482,19 +475,13 @@ function App() {
       !seenIntros.includes(i.id) && !introsDoneThisSession.includes(i.id));
     return intro ? intro.id : null;
   }
-  // The unseen playsAfterBuild intro (if any) that building `key` triggers.
-  function endingDueOnBuild(key) {
-    if (!Array.isArray(seenIntros)) return null;
-    const intro = introTriggers.find((i) =>
-      i.afterStage === key && i.playsAfterBuild && INTRO_CONTENT[i.id] &&
-      !seenIntros.includes(i.id) && !introsDoneThisSession.includes(i.id));
-    return intro ? intro.id : null;
-  }
-  // The ending, just triggered by a build, waits (isn't pending) until that
-  // build's WorldComplete, LevelUp and achievement popups have all gone,
-  // plus a short pause — see the effect below. On a later load it is simply
-  // pending: nothing to wait for.
-  const [endingWait, setEndingWait] = useState(null);
+  // The ending (playsAfterBuild) never opens by itself. Like moving on to
+  // the next world with its Build button, the player moves on to it:
+  // once its stage is built (and the popups have gone), BaseStatus offers
+  // ANSWER THE SIGNAL, and the star in the world pulses, bigger. The button
+  // sets this, which makes the ending pending — on a reload it is offered
+  // again until it has been seen.
+  const [endingStarted, setEndingStarted] = useState(false);
   // After a new cycle: the cycle screen ({ n, test }); the story (and the
   // game) waits until it has closed.
   const [cycleShown, setCycleShown] = useState(null);
@@ -502,7 +489,7 @@ function App() {
     stateLoaded && Array.isArray(seenIntros) && !testIntroShown && !cycleShown
       ? introTriggers.find((intro) => {
         if (seenIntros.includes(intro.id) || introsDoneThisSession.includes(intro.id)) return false;
-        if (intro.id === endingWait) return false;
+        if (intro.playsAfterBuild && !endingStarted) return false;
         if (!INTRO_CONTENT[intro.id]) return false;
         if (intro.afterStage === null) return true;
         const at = buildStages.findIndex((s) => s.key === intro.afterStage);
@@ -548,14 +535,18 @@ function App() {
     }, POP_PAUSE_MS);
   }, [pendingIntroId, completeIntro, heldKey, popBuilt]);
 
-  // Release the ending once its build's popups have gone (see endingWait).
-  useEffect(() => {
-    if (!endingWait || worldCompleteShown || levelUpShown || achievementShown || achievementQueue.length > 0) {
-      return undefined;
-    }
-    const t = setTimeout(() => setEndingWait(null), ENDING_PAUSE_MS);
-    return () => clearTimeout(t);
-  }, [endingWait, worldCompleteShown, levelUpShown, achievementShown, achievementQueue]);
+  // The ending waiting for the player: its stage built, not yet seen, and
+  // nothing else on screen or queued (popups, a building popping in).
+  const endingReady = stateLoaded && Array.isArray(seenIntros) && !endingStarted &&
+    !introId && !heldBuilt && !cycleShown && !worldCompleteShown && !levelUpShown &&
+    !achievementShown && achievementQueue.length === 0 &&
+    introTriggers.some((intro) => {
+      if (!intro.playsAfterBuild || !INTRO_CONTENT[intro.id]) return false;
+      if (seenIntros.includes(intro.id) || introsDoneThisSession.includes(intro.id)) return false;
+      const at = buildStages.findIndex((s) => s.key === intro.afterStage);
+      return at !== -1 && baseStageIndex >= at;
+    });
+  const startEnding = useCallback(() => setEndingStarted(true), []);
 
   // ----- The ending: credits, the choice, a new cycle -----
   // The ending intro (INTRO_CONTENT `ending`) plays as Finale: its scene,
@@ -609,7 +600,7 @@ function App() {
       // seenIntros empty) medieval_awakening.
       applyState(data);
       setIntrosDoneThisSession([]);
-      setEndingWait(null);
+      setEndingStarted(false);
       setHeldBuilt(null);
       setJustBuilt(null);
       setLevelUpShown(null);
@@ -1044,6 +1035,7 @@ function App() {
                     canBuild={canBuild}
                     onBuild={build}
                     onNewCycle={endingSeen ? () => askNewCycle(false) : null}
+                    onEnding={endingReady ? startEnding : null}
                     arkLanded={endingSeen}
                   />
                 ) : (
