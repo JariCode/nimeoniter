@@ -209,10 +209,11 @@ export function Street({ justBuilt }) {
     <g className={justBuilt === 'street' ? 'building-pop' : undefined}>
     <g>
       <rect x="0" y="225" width="400" height="24" fill="#18161f" opacity="0.85" />
-      <line x1="10" y1="237" x2="30" y2="237" stroke="#ffd97a" strokeWidth="2" opacity="0.8" />
-      <line x1="50" y1="237" x2="70" y2="237" stroke="#ffd97a" strokeWidth="2" opacity="0.8" />
-      <line x1="330" y1="237" x2="350" y2="237" stroke="#ffd97a" strokeWidth="2" opacity="0.8" />
-      <line x1="370" y1="237" x2="390" y2="237" stroke="#ffd97a" strokeWidth="2" opacity="0.8" />
+      {/* dashed centre line across the whole street: 20-long dashes every
+          40 units (x 10-30, 50-70, ... 370-390) */}
+      {Array.from({ length: 10 }, (_, i) => (
+        <line key={i} x1={10 + i * 40} y1="237" x2={30 + i * 40} y2="237" stroke="#ffd97a" strokeWidth="2" opacity="0.8" />
+      ))}
       {/* lamppost */}
       <line x1="24" y1="248" x2="24" y2="204" stroke="#1c1a28" strokeWidth="2.4" />
       <path d="M 24 204 Q 34 202 34 210" fill="none" stroke="#1c1a28" strokeWidth="2" />

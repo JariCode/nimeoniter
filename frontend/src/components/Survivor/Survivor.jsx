@@ -8,8 +8,10 @@ import './Survivor.css';
 // reuses the city pose's exact stance/leg/torso geometry (same ground spot,
 // only the art changes) in a spacesuit, with the near arm raised in a wave
 // instead of holding a cup, and a full-face visor helmet instead of
-// sunglasses. All three share the same outer scale/anchor so the figure's
-// on-screen size and ground position stay identical between worlds.
+// sunglasses. All three share the same outer anchor (243,221) so the
+// figure's ground position stays identical between worlds; the village and
+// city poses are scaled to 0.6 (in proportion with the residents around
+// them), and so is the space pose.
 // `holiday` layers a seasonal costume on top of the current world's pose;
 // currently only 'medieval' + 'christmas', 'medieval' + 'newyear',
 // 'medieval' + 'valentines', 'medieval' + 'easter', 'city' + 'halloween',
@@ -46,7 +48,9 @@ function Survivor({ world = 'medieval', holiday = null }) {
     const suitLight = isChristmas ? '#a8453d' : isValentines ? '#ec7a95' : isEaster ? '#f7dd6e' : '#eef0f3'; // boots, gloves, suit highlight
     return (
       <g className="survivor">
-        <g transform="translate(243,221) scale(0.7) translate(-243,-221)">
+        {/* Scaled to 0.6 like the village/city poses, in proportion with
+            the space residents around it. */}
+        <g transform="translate(243,221) scale(0.6) translate(-243,-221)">
           {/* Ground shadow */}
           <ellipse cx="246" cy="221" rx="14" ry="3.4" fill="#000" opacity="0.5" />
 
@@ -297,7 +301,9 @@ function Survivor({ world = 'medieval', holiday = null }) {
     const coatHighlightStroke = isChristmas ? '#a8453d' : isValentines ? '#ec7a95' : isEaster ? '#f7dd6e' : '#38383e'; // coat sheen stroke
     return (
       <g className="survivor">
-        <g transform="translate(243,221) scale(0.7) translate(-243,-221)">
+        {/* Scaled to 0.6, same as the village pose, so it sits in
+            proportion with the city residents around it. */}
+        <g transform="translate(243,221) scale(0.6) translate(-243,-221)">
           {/* Ground shadow */}
           <ellipse cx="246" cy="221" rx="14" ry="3.4" fill="#000" opacity="0.5" />
 
@@ -520,7 +526,9 @@ function Survivor({ world = 'medieval', holiday = null }) {
 
   return (
     <g className="survivor">
-      <g transform="translate(243,221) scale(0.7) translate(-243,-221)">
+      {/* Scaled a little smaller (0.6) than the city/space poses so it sits
+          in proportion with the village residents around it. */}
+      <g transform="translate(243,221) scale(0.6) translate(-243,-221)">
         {/* Ground shadow */}
         <ellipse cx="243" cy="221" rx="22" ry="4.5" fill="#000" opacity="0.5" />
 

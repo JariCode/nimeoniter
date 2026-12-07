@@ -66,10 +66,12 @@ export function getWeather(date = new Date()) {
 //    the storage shed (final x ~295-365 — roof apex y~219, window at
 //    x~322-333/y~249-260, plain dark lower wall at x~333-351/y~253-279)
 //    and the watchtower (final x 360-403, ground shadow y~280) all overlap
-//    in x. Same scale as the other seasonal props (0.7) — an earlier
-//    version at this scale but y270 put its hat inside the shed's window;
-//    rather than shrinking it, it's pushed down to y288, clear of the
-//    shed's window and roof, with only its lower body overlapping the
+//    in x. Scaled up to 1.0 so it matches the survivor/residents' size —
+//    an earlier version at y270 put its hat inside the shed's window
+//    (final x~319-330/y~242-255), so it's pushed down to y292 (hat top
+//    y~256, just below the window) and nudged left to x330 to leave room
+//    for the sack-carrier resident (x~352-368), with only its lower body
+//    overlapping the
 //    shed's plain dark wall (not a distinctive feature, so it reads as
 //    standing in front of the shed rather than pasted onto it) — the same
 //    "small solid overlap with a plain surface is fine" pattern used for
@@ -78,13 +80,14 @@ export function getWeather(date = new Date()) {
 //    reaches down to street level), placed in the open pavement gap
 //    between them — the apartment building sits above that gap but stops
 //    at final y~222, well above street level, so it doesn't reach down
-//    into this spot. Also checked against the parked car (final x ~119-189,
-//    but its shadow stops at y~250, well above this snowman's y256+).
+//    into this spot. Scaled up to 0.9 (x~104-132 with its twig arms, still
+//    right of the casino's x~101 edge); its hat top (y~246) just meets the
+//    parked car's shadow (final x ~119-189, y up to ~246).
 // Both positions are also well clear of the survivor (x 220-270) and,
 // in the city, the NIMEONITER sign (final x 214-306).
 export const WINTER_SNOWMAN = {
-  village: { x: 335, y: 288, scale: 0.7 },
-  city: { x: 118, y: 278, scale: 0.6 },
+  village: { x: 330, y: 292, scale: 1.0 },
+  city: { x: 118, y: 278, scale: 0.9 },
 };
 
 // Fixed flower positions (so they don't jump around on every render)
