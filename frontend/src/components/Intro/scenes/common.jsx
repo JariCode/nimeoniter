@@ -76,6 +76,18 @@ export function IntroDefs() {
         <stop offset="0%" stopColor="#3a2c1e" />
         <stop offset="100%" stopColor="#17110b" />
       </linearGradient>
+      {/* the city outfit's black coat: copies of SurvivorFace's hoodCity /
+          jacketCity (same stops) */}
+      <linearGradient id="introHoodCity" x1="0" y1="0" x2="0.35" y2="1">
+        <stop offset="0%" stopColor="#3a3a42" />
+        <stop offset="50%" stopColor="#242428" />
+        <stop offset="100%" stopColor="#101012" />
+      </linearGradient>
+      <linearGradient id="introJacketCity" x1="0" y1="0" x2="0.2" y2="1">
+        <stop offset="0%" stopColor="#2c2c32" />
+        <stop offset="55%" stopColor="#1c1c20" />
+        <stop offset="100%" stopColor="#0c0c0e" />
+      </linearGradient>
       <filter id="introBlur" x="-100%" y="-100%" width="300%" height="300%">
         <feGaussianBlur stdDeviation="6" />
       </filter>

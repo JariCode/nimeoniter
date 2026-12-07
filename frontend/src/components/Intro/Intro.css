@@ -379,6 +379,357 @@
   86%, 100% { opacity: 1; }
 }
 
+/* ===== city_neon ===== */
+
+/* walking in from the left along the sidewalk (0–25%), seen from the side,
+   fading in out of the dark */
+.intro-cn-walk {
+  animation: intro-cn-walk var(--intro-len) linear both;
+}
+@keyframes intro-cn-walk {
+  0%        { transform: translateX(-640px); }
+  25%, 100% { transform: translateX(0); }
+}
+.intro-cn-walking {
+  opacity: 0;
+  animation: intro-cn-walking var(--intro-len) linear both;
+}
+@keyframes intro-cn-walking {
+  0%        { opacity: 0; }
+  5%, 25%   { opacity: 1; }
+  26%, 100% { opacity: 0; }
+}
+/* the stride: each leg swings from the hip (the far one in opposite phase),
+   the arms swing the other way from the shoulder; the body dips once per
+   step. Five strides over the walk, all ending at rest. (Negative angles
+   swing forward, to the right.) */
+.intro-cn-leg,
+.intro-cn-arm {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: intro-cn-leg calc(var(--intro-len) * 0.05) ease-in-out 5;
+}
+.intro-cn-arm {
+  animation-name: intro-cn-arm;
+}
+.intro-cn-leg--b,
+.intro-cn-arm--b {
+  animation-direction: reverse;
+}
+@keyframes intro-cn-leg {
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(-22deg); }
+  75%      { transform: rotate(22deg); }
+}
+@keyframes intro-cn-arm {
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(30deg); }
+  75%      { transform: rotate(-30deg); }
+}
+.intro-cn-bob {
+  animation: intro-cn-bob calc(var(--intro-len) * 0.025) ease-in-out 10;
+}
+@keyframes intro-cn-bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+
+/* reaching up to the switch (26–44%), then standing */
+.intro-cn-reach {
+  opacity: 0;
+  animation: intro-cn-reach var(--intro-len) linear both;
+}
+@keyframes intro-cn-reach {
+  0%, 25%   { opacity: 0; }
+  26%, 43%  { opacity: 1; }
+  44%, 100% { opacity: 0; }
+}
+.intro-cn-stand {
+  animation: intro-cn-stand var(--intro-len) linear both;
+}
+@keyframes intro-cn-stand {
+  0%, 43%   { opacity: 0; }
+  44%, 100% { opacity: 1; }
+}
+
+/* the lever thrown down at 33%, sparks */
+.intro-cn-lever-off {
+  opacity: 0;
+  animation: intro-cn-lever-off var(--intro-len) linear both;
+}
+@keyframes intro-cn-lever-off {
+  0%, 32.9% { opacity: 1; }
+  33%, 100% { opacity: 0; }
+}
+.intro-cn-lever-on {
+  animation: intro-cn-lever-on var(--intro-len) linear both;
+}
+@keyframes intro-cn-lever-on {
+  0%, 32.9% { opacity: 0; }
+  33%, 100% { opacity: 1; }
+}
+.intro-cn-sparks {
+  opacity: 0;
+  animation: intro-cn-sparks var(--intro-len) linear both;
+}
+@keyframes intro-cn-sparks {
+  0%, 33%   { opacity: 0; transform: translate(0, 0); }
+  34%       { opacity: 1; }
+  37%, 100% { opacity: 0; transform: translate(8px, -10px); }
+}
+
+/* the sign flickers and catches (36–46%) */
+.intro-cn-sign {
+  animation: intro-cn-sign var(--intro-len) linear both;
+}
+@keyframes intro-cn-sign {
+  0%, 36%   { opacity: 0; }
+  37%       { opacity: 0.9; }
+  38%       { opacity: 0.1; }
+  40%       { opacity: 1; }
+  41%       { opacity: 0.25; }
+  43%       { opacity: 0.8; }
+  44%       { opacity: 0.4; }
+  46%, 100% { opacity: 1; }
+}
+
+/* windows light up one at a time from 10 s: each window carries its own
+   animation-delay (city.jsx), so the same keyframes play staggered */
+.intro-cn-win {
+  animation: intro-cn-win var(--intro-len) linear both;
+}
+@keyframes intro-cn-win {
+  0%, 50%   { opacity: 0; }
+  53%, 100% { opacity: 0.85; }
+}
+
+/* standing, he looks up at the sign, then glances at the windows coming on
+   (a small tilt; the glints on the sunglasses show the glance) */
+.intro-cn-look {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+  animation: intro-cn-look var(--intro-len) ease-in-out both;
+}
+@keyframes intro-cn-look {
+  0%, 46%   { transform: rotate(0deg); }
+  50%, 58%  { transform: rotate(-10deg); }
+  62%, 100% { transform: rotate(0deg); }
+}
+.intro-cn-gaze {
+  animation: intro-cn-gaze var(--intro-len) ease-in-out both;
+}
+@keyframes intro-cn-gaze {
+  0%, 60%   { transform: translateX(0); }
+  64%, 70%  { transform: translateX(-4px); }
+  74%, 80%  { transform: translateX(4px); }
+  84%, 100% { transform: translateX(0); }
+}
+
+/* the star a little brighter at the end */
+.intro-cn-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(1.35);
+  animation: intro-cn-star var(--intro-len) ease-in-out both;
+}
+@keyframes intro-cn-star {
+  0%, 80%  { transform: scale(1); }
+  95%, 100% { transform: scale(1.35); }
+}
+
+/* ===== city_static ===== */
+
+/* static until ~8 s, then the pulse comes out of it */
+.intro-cs-noise {
+  opacity: 0;
+  animation: intro-cs-noise var(--intro-len) linear both;
+}
+@keyframes intro-cs-noise {
+  0%, 34%   { opacity: 1; }
+  42%, 100% { opacity: 0; }
+}
+.intro-cs-jitter {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: intro-cs-jitter 0.24s steps(1, end) infinite;
+}
+@keyframes intro-cs-jitter {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(-6px, 3px) scaleY(0.7); }
+  50%  { transform: translate(5px, -2px) scaleY(1.2); }
+  75%  { transform: translate(-3px, -3px); }
+}
+.intro-cs-pulse {
+  animation: intro-cs-pulse var(--intro-len) linear both;
+}
+@keyframes intro-cs-pulse {
+  0%, 36%   { opacity: 0; }
+  44%, 100% { opacity: 1; }
+}
+/* the beat: same 4.6 s period and phase as the star's pulse (.intro-ark),
+   both starting when the intro mounts — so they flash together */
+.intro-cs-beat {
+  animation: intro-cs-beat 4.6s ease-in-out infinite;
+}
+@keyframes intro-cs-beat {
+  0%, 100% { opacity: 0.1; }
+  50%      { opacity: 1; }
+}
+
+/* the signal: each arc flashes in turn, outward from the star, on the
+   star's beat (same 4.6 s period; the beat peaks at 50 %) */
+.intro-cs-wave {
+  opacity: 0;
+  animation: intro-cs-wave 4.6s ease-out infinite;
+}
+@keyframes intro-cs-wave {
+  0%, 44%   { opacity: 0; }
+  52%       { opacity: 0.75; }
+  68%, 100% { opacity: 0; }
+}
+
+/* the camera pushes in on the radio's screen just before the coordinates
+   appear, so they are big enough to read. Its key frame (reduced motion) is
+   the pushed-in view: the coordinates are the point of the scene. */
+.intro-cs-camera {
+  transform-box: view-box;
+  transform-origin: 939px 515px;
+  transform: scale(2.6);
+  animation: intro-cs-camera var(--intro-len) ease-in-out both;
+}
+@keyframes intro-cs-camera {
+  0%, 64%   { transform: scale(1); }
+  72%, 100% { transform: scale(2.6); }
+}
+
+/* the coordinates, one line at a time from 16 s */
+.intro-cs-d1,
+.intro-cs-d2,
+.intro-cs-d3 {
+  animation: var(--intro-len) linear both;
+}
+.intro-cs-d1 { animation-name: intro-cs-d1; }
+.intro-cs-d2 { animation-name: intro-cs-d2; }
+.intro-cs-d3 { animation-name: intro-cs-d3; }
+@keyframes intro-cs-d1 {
+  0%, 72%   { opacity: 0; }
+  73%, 100% { opacity: 1; }
+}
+@keyframes intro-cs-d2 {
+  0%, 76%   { opacity: 0; }
+  77%, 100% { opacity: 1; }
+}
+@keyframes intro-cs-d3 {
+  0%, 80%   { opacity: 0; }
+  81%, 100% { opacity: 1; }
+}
+
+/* bent over the dial; looks up toward the star while the pulse beats, and
+   back down to the screen */
+.intro-cs-look {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+  animation: intro-cs-look var(--intro-len) ease-in-out both;
+}
+@keyframes intro-cs-look {
+  0%, 52%   { transform: rotate(0deg); }
+  56%, 66%  { transform: rotate(-14deg); }
+  70%, 100% { transform: rotate(0deg); }
+}
+.intro-cs-gaze {
+  animation: intro-cs-gaze var(--intro-len) ease-in-out both;
+}
+@keyframes intro-cs-gaze {
+  0%, 52%   { transform: translateX(0); }
+  56%, 66%  { transform: translateX(4px); }
+  70%, 100% { transform: translateX(0); }
+}
+
+/* ===== city_summit ===== */
+
+/* the dish turns from pointing up-left to the star (pivot: its mount) */
+.intro-su-dish {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: rotate(55deg);
+  animation: intro-su-dish var(--intro-len) ease-in-out both;
+}
+@keyframes intro-su-dish {
+  0%, 18%   { transform: rotate(-35deg); }
+  40%, 100% { transform: rotate(55deg); }
+}
+.intro-su-feed {
+  animation: intro-su-feed var(--intro-len) linear both;
+}
+@keyframes intro-su-feed {
+  0%, 40%   { opacity: 0; }
+  42%, 100% { opacity: 1; }
+}
+
+/* the hologram: beam on, then the orbit draws itself around the star */
+.intro-su-beam {
+  animation: intro-su-beam var(--intro-len) linear both;
+}
+@keyframes intro-su-beam {
+  0%, 40%   { opacity: 0; }
+  45%, 100% { opacity: 1; }
+}
+.intro-su-holo {
+  animation: intro-su-holo var(--intro-len) linear both;
+}
+@keyframes intro-su-holo {
+  0%, 43%   { opacity: 0; }
+  46%, 100% { opacity: 1; }
+}
+.intro-su-orbit {
+  stroke-dashoffset: 0;
+  animation: intro-su-orbit var(--intro-len) ease-in-out both;
+}
+@keyframes intro-su-orbit {
+  0%, 45%   { stroke-dashoffset: 100; }
+  62%, 100% { stroke-dashoffset: 0; }
+}
+.intro-su-readout {
+  animation: intro-su-readout var(--intro-len) linear both;
+}
+@keyframes intro-su-readout {
+  0%, 70%   { opacity: 0; }
+  71%       { opacity: 1; }
+  72%       { opacity: 0.2; }
+  73%, 100% { opacity: 1; }
+}
+
+/* looks up at the turning dish, then across to the hologram */
+.intro-su-look {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+  animation: intro-su-look var(--intro-len) ease-in-out both;
+}
+@keyframes intro-su-look {
+  0%, 16%   { transform: rotate(0deg); }
+  22%, 40%  { transform: rotate(-12deg); }
+  46%, 100% { transform: rotate(0deg); }
+}
+.intro-su-gaze {
+  animation: intro-su-gaze var(--intro-len) ease-in-out both;
+}
+@keyframes intro-su-gaze {
+  0%, 44%   { transform: translateX(0); }
+  48%, 100% { transform: translateX(4px); }
+}
+
+/* the star: clearly brighter at the end */
+.intro-su-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(1.6);
+  animation: intro-su-star var(--intro-len) ease-in-out both;
+}
+@keyframes intro-su-star {
+  0%, 76%   { transform: scale(1); }
+  92%, 100% { transform: scale(1.6); }
+}
+
 /* Reduced motion: no movement at all, same as the rest of the game — each
    scene shows its key frame, captions appear without a fade. */
 @media (prefers-reduced-motion: reduce) {

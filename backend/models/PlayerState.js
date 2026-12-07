@@ -37,6 +37,16 @@ const playerStateSchema = new mongoose.Schema(
     // like brand-new players. getOrCreateState creates new players with [] and
     // migrates older documents (field missing) once.
     seenIntros: { type: [String], default: undefined },
+    // Intro ids this player's seenIntros has been reconciled against: when
+    // new intros are added (e.g. the city ones), getOrCreateState marks the
+    // ones the player has already passed as seen, once, and records them
+    // here. Missing on documents from before this field existed (treated as
+    // knowing the original medieval intros) — no Mongoose default, for the
+    // same reason as seenIntros.
+    // The coming round reset (part 3) empties only seenIntros and leaves
+    // introsKnown alone, so this migration doesn't mark the reset player's
+    // intros as seen again.
+    introsKnown: { type: [String], default: undefined },
   },
   { timestamps: true }
 );

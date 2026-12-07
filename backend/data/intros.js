@@ -18,6 +18,9 @@ const INTROS = [
   { id: 'medieval_awakening', world: 'medieval', afterStage: null },
   { id: 'medieval_neighbours', world: 'medieval', afterStage: 'field' },
   { id: 'medieval_watchtower', world: 'medieval', afterStage: 'wall' },
+  { id: 'city_neon', world: 'city', afterStage: 'street' },
+  { id: 'city_static', world: 'city', afterStage: 'shop' },
+  { id: 'city_summit', world: 'city', afterStage: 'skyscraper' },
 ];
 
 const INTRO_IDS = INTROS.map((i) => i.id);
@@ -45,7 +48,23 @@ function introsPassedAt(baseStageIndex) {
   }).map((intro) => intro.id);
 }
 
+// The intros that existed before PlayerState.introsKnown was added: a
+// document without introsKnown has already been reconciled against these
+// (by the seenIntros migration or by being created with them), so only
+// intros added after them are new to it. Never change this list.
+const INTROS_BEFORE_KNOWN_LIST = ['medieval_awakening', 'medieval_neighbours', 'medieval_watchtower'];
+
+// Intro ids that are new to a player (not yet reconciled), and which of
+// them the player has already passed — those are marked seen so nobody gets
+// intros retroactively for stages built before the intros existed.
+function newIntrosFor(introsKnown, baseStageIndex) {
+  const known = Array.isArray(introsKnown) ? introsKnown : INTROS_BEFORE_KNOWN_LIST;
+  const fresh = INTRO_IDS.filter((id) => !known.includes(id));
+  const passed = introsPassedAt(baseStageIndex).filter((id) => fresh.includes(id));
+  return { fresh, passed };
+}
+
 // Fail fast at startup if an intro points at a stage that doesn't exist.
 INTROS.forEach(triggerIndex);
 
-module.exports = { INTROS, INTRO_IDS, introsPassedAt };
+module.exports = { INTROS, INTRO_IDS, introsPassedAt, newIntrosFor };

@@ -5,7 +5,7 @@ const PlayerState = require('../models/PlayerState');
 const { BUILD_STAGES, levelFromXp, minXpForLevel } = require('../data/gameConfig');
 const { TASK_BY_KEY } = require('../data/taskCatalog');
 const { newlyEarned } = require('../data/achievements');
-const { INTRO_IDS, introsPassedAt } = require('../data/intros');
+const { INTRO_IDS, introsPassedAt, newIntrosFor } = require('../data/intros');
 
 
 // Compare two YYYY-MM-DD date keys: returns the difference in days (a - b).
@@ -45,7 +45,7 @@ async function getOrCreateState(userId) {
     }
     try {
       // A brand-new player has seen no intros yet, so the start intro shows.
-      state = await PlayerState.create({ clerkUserId: userId, seenIntros: [] });
+      state = await PlayerState.create({ clerkUserId: userId, seenIntros: [], introsKnown: INTRO_IDS });
     } catch (err) {
       // Two simultaneous first-loads can both race past the findOne above;
       // the unique index rejects the second create, so just re-read.
@@ -66,9 +66,24 @@ async function getOrCreateState(userId) {
   if (state && state.toObject().seenIntros === undefined) {
     await PlayerState.updateOne(
       { clerkUserId: userId, seenIntros: { $exists: false } },
-      { $set: { seenIntros: introsPassedAt(state.baseStageIndex) } }
+      { $set: { seenIntros: introsPassedAt(state.baseStageIndex), introsKnown: INTRO_IDS } }
     );
     state = await PlayerState.findOne({ clerkUserId: userId });
+  }
+  // Intros added later (the city ones, ...): for a player who already has
+  // seenIntros, each intro not yet in introsKnown is reconciled once — marked
+  // seen if its trigger stage is already built (same rule as above), and
+  // recorded in introsKnown either way. $addToSet keeps two racing requests
+  // harmless; the check on the loaded document keeps ordinary requests free.
+  if (state && Array.isArray(state.seenIntros)) {
+    const { fresh, passed } = newIntrosFor(state.toObject().introsKnown, state.baseStageIndex);
+    if (fresh.length > 0) {
+      await PlayerState.updateOne(
+        { clerkUserId: userId },
+        { $addToSet: { seenIntros: { $each: passed }, introsKnown: { $each: fresh } } }
+      );
+      state = await PlayerState.findOne({ clerkUserId: userId });
+    }
   }
   if (state) {
     const rewardUpdates = {};

@@ -25,7 +25,8 @@
 // A test intro is never marked seen and never calls the backend — SKIP and
 // playing to the end only close it. An unknown id is ignored.
 // Set it back to null after testing.
-// Values: 'medieval_awakening' | 'medieval_neighbours' | 'medieval_watchtower'
+// Values: 'medieval_awakening' | 'medieval_neighbours' | 'medieval_watchtower' |
+//         'city_neon' | 'city_static' | 'city_summit'
 export const TEST_INTRO = null;
 
 export const INTRO_CONTENT = {
@@ -54,5 +55,31 @@ export const INTRO_CONTENT = {
       'And far beyond the hills… other lights.',
     ],
     captionTimes: [2.5, 9, 16],
+  },
+  city_neon: {
+    duration: 20,
+    lines: [
+      'A city, asleep for a long time.',
+      'Time to wake it up.',
+    ],
+    captionTimes: [2.5, 11],
+  },
+  city_static: {
+    duration: 22,
+    lines: [
+      'Every frequency. The same signal.',
+      "It isn't noise.",
+      "It's coordinates.",
+    ],
+    captionTimes: [2.5, 9, 16],
+  },
+  city_summit: {
+    duration: 22,
+    lines: [
+      "The signal isn't from a star.",
+      'Something is up there.',
+      'Waiting.',
+    ],
+    captionTimes: [2.5, 9, 15.5],
   },
 };

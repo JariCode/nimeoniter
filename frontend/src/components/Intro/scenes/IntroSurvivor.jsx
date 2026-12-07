@@ -11,6 +11,11 @@
 //
 // Local coordinates: feet on the ground at (0,0), ~180 units tall standing,
 // facing the viewer three-quarters toward the right.
+//
+// outfit: 'medieval' (default, above) or 'city' — the companion's city look
+// (SurvivorFace/Survivor in world 2): black coat with the hood up, blue
+// jeans, black shoes and aviator sunglasses. The medieval outfit's values in
+// OUTFITS are exactly the ones it always had.
 
 const LINE = '#121809';
 const SLEEVE = '#34421f';
@@ -19,6 +24,40 @@ const CUFF = '#1b2311';
 const TROUSERS = '#3a3020';
 const TROUSERS_LINE = '#120e08';
 const WRAP = '#5a4a32';
+
+const OUTFITS = {
+  medieval: {
+    city: false,
+    line: LINE,
+    hood: 'url(#introHood)',
+    hoodShade: '#1c2413',
+    hoodLight: '#5a6b3e',
+    jacket: 'url(#introJacket)',
+    sleeve: SLEEVE,
+    sleeveLight: SLEEVE_LIGHT,
+    cuff: CUFF,
+    trousers: TROUSERS,
+    trousersLine: TROUSERS_LINE,
+    knee: '#2e2418',
+  },
+  city: {
+    city: true,
+    line: '#0c0c0e',
+    hood: 'url(#introHoodCity)',
+    hoodShade: '#0c0c0e',
+    hoodLight: '#4a4a52',
+    jacket: 'url(#introJacketCity)',
+    sleeve: '#1c1c20',
+    sleeveLight: '#38383e',
+    cuff: '#0c0c0e',
+    trousers: '#2a4a78',
+    trousersLine: '#15161e',
+    seam: '#4a6ea6',
+    // a slimmer cut than the tunic: narrower sleeves (outline / cloth)
+    armLine: 9.6,
+    armCloth: 7.4,
+  },
+};
 
 // Short stubble strokes high on the cheeks (SurvivorFace's).
 const STUBBLE = [
@@ -30,7 +69,7 @@ const STUBBLE = [
 // scaled so the face sits centered at (0,0) and the hood is ~46 units tall.
 // headClass tilts the whole head (a small angle only — a person's head turns
 // a little, it doesn't spin); gazeClass slides the pupils to look sideways.
-function IntroHead({ headClass, gazeClass, eyesClosed = false }) {
+function IntroHead({ o = OUTFITS.medieval, headClass, gazeClass, eyesClosed = false }) {
   return (
     <g className={headClass}>
       <g transform="scale(0.36) translate(-100, -125)">
@@ -38,13 +77,13 @@ function IntroHead({ headClass, gazeClass, eyesClosed = false }) {
         <path
           d="M56 190 Q36 150 46 112 Q54 70 100 62 Q146 70 154 112
              Q164 150 144 190 Q122 158 100 158 Q78 158 56 190 Z"
-          fill="url(#introHood)"
-          stroke={LINE}
+          fill={o.hood}
+          stroke={o.line}
           strokeWidth="2.5"
         />
-        <path d="M60 186 Q48 148 62 108" stroke="#1c2413" strokeWidth="3" fill="none" opacity="0.7" />
-        <path d="M140 186 Q152 148 138 108" stroke="#1c2413" strokeWidth="3" fill="none" opacity="0.7" />
-        <path d="M74 76 Q100 62 126 76" stroke="#5a6b3e" strokeWidth="2.5" fill="none" opacity="0.45" />
+        <path d="M60 186 Q48 148 62 108" stroke={o.hoodShade} strokeWidth="3" fill="none" opacity="0.7" />
+        <path d="M140 186 Q152 148 138 108" stroke={o.hoodShade} strokeWidth="3" fill="none" opacity="0.7" />
+        <path d="M74 76 Q100 62 126 76" stroke={o.hoodLight} strokeWidth="2.5" fill="none" opacity="0.45" />
         <path d="M58 116 Q56 78 100 70 Q144 78 142 116 Q140 150 100 152 Q60 150 58 116 Z" fill="url(#introHoodInner)" />
 
         {/* face */}
@@ -79,7 +118,7 @@ function IntroHead({ headClass, gazeClass, eyesClosed = false }) {
           <>
             <ellipse cx="84" cy="123" rx="6" ry="4" fill="#d8d2c2" />
             <ellipse cx="116" cy="123" rx="6" ry="4" fill="#d8d2c2" />
-            <g className={gazeClass}>
+            <g className={o.city ? undefined : gazeClass}>
               <circle cx="85" cy="123" r="2.7" fill="#211a13" />
               <circle cx="115" cy="123" r="2.7" fill="#211a13" />
               <circle cx="83.4" cy="121.4" r="0.9" fill="#f2eee2" />
@@ -115,12 +154,27 @@ function IntroHead({ headClass, gazeClass, eyesClosed = false }) {
         <path d="M100 164 Q100 178 100 190" stroke="#b4b6a8" strokeWidth="0.9" fill="none" opacity="0.5" />
         <path d="M108 164 Q107 178 104 188" stroke="#b4b6a8" strokeWidth="0.9" fill="none" opacity="0.5" />
 
+        {/* city: SurvivorFace's black aviator sunglasses over the eyes; the
+            eyes can't be seen, so gazeClass slides the lens glints instead */}
+        {o.city && (
+          <g>
+            <path d="M75 122 L67 119 M125 122 L133 119" stroke="#0c0c0e" strokeWidth="3" strokeLinecap="round" fill="none" />
+            <path d="M93 120 Q100 117 107 120" stroke="#0c0c0e" strokeWidth="3" fill="none" strokeLinecap="round" />
+            <ellipse cx="84" cy="124" rx="10.5" ry="8.5" fill="#14141a" stroke="#0c0c0e" strokeWidth="1.6" />
+            <ellipse cx="116" cy="124" rx="10.5" ry="8.5" fill="#14141a" stroke="#0c0c0e" strokeWidth="1.6" />
+            <g className={gazeClass}>
+              <path d="M78 120 Q82 118 87 120" stroke="#6a7080" strokeWidth="1.2" opacity="0.6" fill="none" />
+              <path d="M110 120 Q114 118 119 120" stroke="#6a7080" strokeWidth="1.2" opacity="0.6" fill="none" />
+            </g>
+          </g>
+        )}
+
         {/* hood front rim casting over the brow */}
         <path
           d="M52 116 Q56 72 100 64 Q144 72 148 116 Q148 102 136 90
              Q118 76 100 76 Q82 76 64 90 Q52 102 52 116 Z"
-          fill="url(#introHood)"
-          stroke={LINE}
+          fill={o.hood}
+          stroke={o.line}
           strokeWidth="2.5"
         />
       </g>
@@ -161,11 +215,10 @@ function IntroHeadLying() {
   );
 }
 
-// The hood seen from behind (climbing), with its pointed tail down the back.
+// The hood seen from behind (climbing).
 function IntroHoodBack() {
   return (
     <g>
-      <path d="M -6 -126 Q -2 -104 3 -96 Q 8 -104 7 -126 Z" fill="url(#introHood)" stroke={LINE} strokeWidth="1.2" />
       <path
         d="M -18 -176 Q 0 -186 18 -176 Q 24 -154 19 -136 Q 10 -128 0 -127 Q -10 -128 -19 -136 Q -24 -154 -18 -176 Z"
         fill="url(#introHood)"
@@ -181,25 +234,26 @@ function IntroHoodBack() {
 }
 
 // An arm: sleeve from shoulder through elbow to the wrist, cuff, bare hand.
-function Arm({ from, elbow, to }) {
+function Arm({ o = OUTFITS.medieval, from, elbow, to }) {
   const d = `M ${from[0]} ${from[1]} Q ${elbow[0]} ${elbow[1]} ${to[0]} ${to[1]}`;
   // cuff: a short piece of the sleeve just before the hand
   const cx = to[0] + (elbow[0] - to[0]) * 0.18;
   const cy = to[1] + (elbow[1] - to[1]) * 0.18;
   return (
     <g>
-      <path d={d} stroke={LINE} strokeWidth="11" fill="none" strokeLinecap="round" />
-      <path d={d} stroke={SLEEVE} strokeWidth="8.6" fill="none" strokeLinecap="round" />
-      <path d={d} stroke={SLEEVE_LIGHT} strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.45" transform="translate(-2,-1)" />
-      <path d={`M ${cx} ${cy} L ${to[0]} ${to[1]}`} stroke={CUFF} strokeWidth="9.6" strokeLinecap="round" />
+      <path d={d} stroke={o.line} strokeWidth={o.armLine || 11} fill="none" strokeLinecap="round" />
+      <path d={d} stroke={o.sleeve} strokeWidth={o.armCloth || 8.6} fill="none" strokeLinecap="round" />
+      <path d={d} stroke={o.sleeveLight} strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.45" transform="translate(-2,-1)" />
+      <path d={`M ${cx} ${cy} L ${to[0]} ${to[1]}`} stroke={o.cuff} strokeWidth="9.6" strokeLinecap="round" />
       <ellipse cx={to[0]} cy={to[1] + 3} rx="4.6" ry="5.2" fill="url(#introSkin)" stroke="#4a3b2f" strokeWidth="1" />
       <path d={`M ${to[0] - 2.5} ${to[1] + 5} L ${to[0] - 2.5} ${to[1] + 7.5} M ${to[0]} ${to[1] + 5.5} L ${to[0]} ${to[1] + 8} M ${to[0] + 2.5} ${to[1] + 5} L ${to[0] + 2.5} ${to[1] + 7.5}`} stroke="#4a3b2f" strokeWidth="0.8" strokeLinecap="round" opacity="0.7" />
     </g>
   );
 }
 
-// A leg: trousers from hip through knee to ankle, with cloth wraps on the shin.
-function Leg({ hip, knee, ankle }) {
+// A leg: trousers from hip through knee to ankle, with cloth wraps on the shin
+// (medieval) or a jeans seam (city).
+function Leg({ o = OUTFITS.medieval, hip, knee, ankle }) {
   const d = `M ${hip[0]} ${hip[1]} L ${knee[0]} ${knee[1]} L ${ankle[0]} ${ankle[1]}`;
   const wraps = [0.25, 0.5, 0.75].map((t) => [
     knee[0] + (ankle[0] - knee[0]) * t,
@@ -213,12 +267,16 @@ function Leg({ hip, knee, ankle }) {
   const ny = (sy / len) * 5.4;
   return (
     <g>
-      <path d={d} stroke={TROUSERS_LINE} strokeWidth="13.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <path d={d} stroke={TROUSERS} strokeWidth="11.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      {wraps.map(([x, y], i) => (
-        <line key={i} x1={x - nx} y1={y - ny + 1.5} x2={x + nx} y2={y + ny - 1.5} stroke={WRAP} strokeWidth="1.6" opacity="0.8" />
-      ))}
-      <circle cx={knee[0]} cy={knee[1]} r="3.8" fill="#2e2418" opacity="0.55" />
+      <path d={d} stroke={o.trousersLine} strokeWidth="13.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={d} stroke={o.trousers} strokeWidth="11.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      {o.city ? (
+        <path d={d} stroke={o.seam} strokeWidth="1" fill="none" opacity="0.45" transform="translate(2.5, 0)" />
+      ) : (
+        wraps.map(([x, y], i) => (
+          <line key={i} x1={x - nx} y1={y - ny + 1.5} x2={x + nx} y2={y + ny - 1.5} stroke={WRAP} strokeWidth="1.6" opacity="0.8" />
+        ))
+      )}
+      {!o.city && <circle cx={knee[0]} cy={knee[1]} r="3.8" fill={o.knee} opacity="0.55" />}
     </g>
   );
 }
@@ -236,12 +294,29 @@ function Boot({ x, y, dir = 1 }) {
   );
 }
 
+// A black city shoe at (x,y) (sole on y). dir 1 = toe right, -1 = left.
+function Shoe({ x, y, dir = 1 }) {
+  return (
+    <g transform={`translate(${x}, ${y}) scale(${dir}, 1)`}>
+      <path d="M -8 -9 L 5 -9 Q 9 -7 14 -5 Q 18 -3.5 18 -0.5 L 18 1 L -9 1 Z" fill="#0c0c0e" stroke="#000" strokeWidth="1" />
+      <path d="M -9 0.5 L 18 0.5" stroke="#2a2a30" strokeWidth="1.6" />
+      <path d="M 1 -7.5 Q 7 -6.5 11 -4.5" stroke="#3a3a42" strokeWidth="0.9" fill="none" opacity="0.8" />
+    </g>
+  );
+}
+
+// Boot (medieval) or shoe (city).
+function Footwear({ o, x, y, dir }) {
+  return o.city ? <Shoe x={x} y={y} dir={dir} /> : <Boot x={x} y={y} dir={dir} />;
+}
+
 // Front torso (tunic, belt, pouch, laced collar) in standing
 // coordinates: collar ~y -134, hem ~y -60. Kept slim — the shoulders about
 // as wide as the hood, the tunic only a little fuller at the waist.
 const TUNIC = 'M -23 -132 Q -28 -104 -22 -70 L -20 -60 Q 0 -56 20 -60 L 22 -70 Q 28 -104 23 -132 Q 0 -139 -23 -132 Z';
 
-function Torso() {
+function Torso({ o = OUTFITS.medieval }) {
+  if (o.city) return <CoatTorso />;
   return (
     <g>
       {/* tunic */}
@@ -265,6 +340,31 @@ function Torso() {
   );
 }
 
+// The city coat (front): black, the hood standing in for the raised collar,
+// lapels over a dark grey shirt, a zip and two pocket flaps — no belt. Cut
+// slim and straight: narrower than the tunic, no bulge at the waist.
+const COAT = 'M -20 -132 Q -22 -104 -19 -70 L -18 -58 Q 0 -55 18 -58 L 19 -70 Q 22 -104 20 -132 Q 0 -138 -20 -132 Z';
+
+function CoatTorso() {
+  const line = OUTFITS.city.line;
+  return (
+    <g>
+      <path d={COAT} fill="url(#introJacketCity)" stroke={line} strokeWidth="2" />
+      <path d="M -8 -135 L 0 -114 L 8 -135 Z" fill="#3a3a42" />
+      <path d="M -11 -134 L 0 -112 L 11 -134" fill="none" stroke={line} strokeWidth="2" />
+      <path d="M -11 -134 L -15 -118 L -3 -116" fill="none" stroke="#38383e" strokeWidth="1.2" opacity="0.7" />
+      <path d="M 11 -134 L 15 -118 L 3 -116" fill="none" stroke="#38383e" strokeWidth="1.2" opacity="0.7" />
+      <path d="M 0 -112 L 0 -58" stroke={line} strokeWidth="1.6" />
+      <path d="M 1.5 -110 L 1.5 -60" stroke="#4a4a52" strokeWidth="0.7" opacity="0.6" />
+      <path d="M -16 -82 L -6 -82 M 6 -82 L 16 -82" stroke={line} strokeWidth="1.6" />
+      <path d="M -13 -126 Q -15 -100 -13 -64" stroke="#38383e" strokeWidth="1.2" fill="none" opacity="0.5" />
+      <path d="M -18 -130 Q -11 -135 -5 -136" stroke="#4a4a52" strokeWidth="1.6" fill="none" opacity="0.55" />
+      <path d="M 18 -130 Q 11 -135 5 -136" stroke="#4a4a52" strokeWidth="1.6" fill="none" opacity="0.55" />
+      <path d="M -17 -61 Q 0 -58 17 -61" stroke="#000" strokeWidth="1.6" fill="none" opacity="0.6" />
+    </g>
+  );
+}
+
 // The tunic from behind (climbing): no collar or pouch, a back seam.
 function TorsoBack() {
   return (
@@ -282,16 +382,131 @@ function Shadow({ cx = 0, rx = 28 }) {
   return <ellipse cx={cx} cy="1" rx={rx} ry="6" fill="#000" opacity="0.45" />;
 }
 
-// The standing body (also the base of the lying pose).
-function StandingBody({ wave, toss, logClass, headClass, gazeClass, eyesClosed }) {
+// ---------------------------------------------------------------------------
+// Side view (walking to the right), city outfit. Same proportions as the
+// front view: head (hood) y ~-178…-132, shoulders ~-128, hips ~-72.
+// ---------------------------------------------------------------------------
+
+// The head in profile, facing right: the hood from the side, the face in the
+// hood's opening — forehead, nose, the grey beard — and the sunglasses from
+// the side (lens and temple arm).
+function IntroHeadSide({ o }) {
   return (
     <g>
-      <Leg hip={[-8, -72]} knee={[-9, -40]} ankle={[-10, -13]} />
-      <Leg hip={[8, -72]} knee={[9, -40]} ankle={[10, -13]} />
-      <Boot x={-10} y={0} dir={-1} />
-      <Boot x={10} y={0} dir={1} />
-      <Torso />
-      <Arm from={[-20, -126]} elbow={[-30, -100]} to={[-28, -74]} />
+      {/* hood from the side, its back rounded, the opening at the front */}
+      <path
+        d="M -19 -140 Q -25 -160 -15 -174 Q -3 -183 10 -177 Q 20 -171 20 -157 L 19 -139 Q 3 -129 -19 -140 Z"
+        fill={o.hood}
+        stroke={o.line}
+        strokeWidth="1.3"
+      />
+      <path d="M -14 -142 Q -20 -158 -12 -170" stroke={o.hoodShade} strokeWidth="1.4" fill="none" opacity="0.7" />
+      <path d="M -8 -178 Q 2 -182 10 -177" stroke={o.hoodLight} strokeWidth="1.2" fill="none" opacity="0.5" />
+      {/* shadow inside the hood behind the face */}
+      <path d="M -2 -168 Q 6 -175 14 -171 L 10 -137 Q 0 -134 -3 -144 Z" fill="url(#introHoodInner)" />
+      {/* face in profile: forehead, brow, nose, mouth, chin */}
+      <path
+        d="M 6 -171 Q 14 -171 16 -163 L 17 -159 L 23.5 -151 L 18 -149.5 Q 19 -146.5 17 -144.5 Q 18 -140 14 -137 L 6 -136 Q 1 -153 6 -171 Z"
+        fill="url(#introSkin)"
+        stroke="#4a3b2f"
+        strokeWidth="0.7"
+      />
+      <path d="M 9 -163.5 L 17 -162" stroke="#3a2f24" strokeWidth="1.6" strokeLinecap="round" />
+      {/* grey beard along the jaw and chin */}
+      <path d="M 3 -151 Q 3 -136 12 -130 Q 19 -132 18.5 -141 Q 15 -142.5 12 -144.5 Q 7 -146 3 -151 Z" fill="url(#introBeard)" stroke="#5f6350" strokeWidth="0.6" />
+      <path d="M 9 -142 Q 11 -136 14 -133" stroke="#b4b6a8" strokeWidth="0.5" fill="none" opacity="0.6" />
+      {/* sunglasses from the side */}
+      <path d="M 12 -157.5 L 1 -156.5" stroke="#0c0c0e" strokeWidth="1.6" strokeLinecap="round" />
+      <ellipse cx="16" cy="-157" rx="3.8" ry="3.1" fill="#14141a" stroke="#0c0c0e" strokeWidth="0.8" />
+      <path d="M 14.5 -158.8 Q 16 -159.6 17.5 -158.8" stroke="#6a7080" strokeWidth="0.6" fill="none" opacity="0.7" />
+      {/* hood rim over the forehead */}
+      <path d="M 3 -174 Q 13 -178 20 -168 L 20 -157" stroke={o.line} strokeWidth="2.2" fill="none" />
+      <path d="M 4 -173 Q 12 -176 18 -168" stroke={o.hoodLight} strokeWidth="1" fill="none" opacity="0.45" />
+    </g>
+  );
+}
+
+// A leg seen from the side, hip at (0,-72), the shoe's toe forward (right).
+// The invisible bar at the hip makes the group's box symmetric about the hip,
+// so a class can swing it from there (transform-origin 50% 0%).
+function SideLeg({ o, className, shade = false }) {
+  return (
+    <g className={className}>
+      <rect x="-20" y="-74" width="40" height="1" fill="none" />
+      <path d="M 0 -72 L 0 -12" stroke={o.trousersLine} strokeWidth="13" strokeLinecap="round" />
+      <path d="M 0 -72 L 0 -12" stroke={shade ? '#24406a' : o.trousers} strokeWidth="10.6" strokeLinecap="round" />
+      <path d="M 3 -70 L 3 -14" stroke={o.seam} strokeWidth="1" opacity="0.45" />
+      <Footwear o={o} x={1} y={0} dir={1} />
+    </g>
+  );
+}
+
+// An arm seen from the side, hanging from the shoulder at (0,-126); same
+// symmetric-box trick for swinging it from the shoulder.
+function SideArm({ o, className }) {
+  return (
+    <g className={className}>
+      <rect x="-14" y="-128" width="28" height="1" fill="none" />
+      <Arm o={o} from={[0, -126]} elbow={[1, -100]} to={[3, -76]} />
+    </g>
+  );
+}
+
+// The city coat from the side: slim, the back to the left, the front (zip)
+// to the right.
+function CoatSide() {
+  const line = OUTFITS.city.line;
+  return (
+    <g>
+      <path
+        d="M -12 -134 Q -18 -104 -15 -66 L -14 -57 Q 0 -54 15 -57 L 16 -66 Q 18 -100 13 -134 Q 0 -139 -12 -134 Z"
+        fill="url(#introJacketCity)"
+        stroke={line}
+        strokeWidth="2"
+      />
+      <path d="M 12 -128 Q 15 -100 14 -58" stroke={line} strokeWidth="1.4" fill="none" />
+      <path d="M 13.5 -126 Q 16.5 -100 15.5 -60" stroke="#4a4a52" strokeWidth="0.7" fill="none" opacity="0.6" />
+      <path d="M 2 -82 L 13 -82" stroke={line} strokeWidth="1.6" />
+      <path d="M -9 -128 Q -14 -100 -12 -64" stroke="#38383e" strokeWidth="1.2" fill="none" opacity="0.5" />
+      <path d="M -10 -133 Q 0 -137 11 -133" stroke="#4a4a52" strokeWidth="1.4" fill="none" opacity="0.55" />
+    </g>
+  );
+}
+
+function WalkingSide({ o, legClasses = [], armClasses = [] }) {
+  return (
+    <g>
+      <ellipse cx="2" cy="1" rx="24" ry="5" fill="#000" opacity="0.45" />
+      <SideArm o={{ ...o, sleeve: '#121216', sleeveLight: '#2a2a30' }} className={armClasses[0]} />
+      <SideLeg o={o} className={legClasses[0]} shade />
+      <SideLeg o={o} className={legClasses[1]} />
+      <CoatSide />
+      <SideArm o={o} className={armClasses[1]} />
+      <IntroHeadSide o={o} />
+    </g>
+  );
+}
+
+// The standing body (also the base of the lying pose).
+function StandingBody({ o, wave, toss, reach, tune, logClass, headClass, gazeClass, eyesClosed }) {
+  let headAt = 'translate(0, -155)';
+  if (toss) headAt = 'translate(2, -155) rotate(7)';
+  if (reach) headAt = 'translate(1, -155) rotate(-6)';
+  if (tune) headAt = 'translate(2, -155) rotate(8)';
+  // hanging arms sit a little closer in on the slimmer city coat
+  const k = o.city ? 3 : 0;
+  return (
+    <g>
+      <g>
+        <Leg o={o} hip={[-8, -72]} knee={[-9, -40]} ankle={[-10, -13]} />
+        <Footwear o={o} x={-10} y={0} dir={-1} />
+      </g>
+      <g>
+        <Leg o={o} hip={[8, -72]} knee={[9, -40]} ankle={[10, -13]} />
+        <Footwear o={o} x={10} y={0} dir={1} />
+      </g>
+      <Torso o={o} />
+      <Arm o={o} from={[-20 + k, -126]} elbow={[-30 + k, -100]} to={[-28 + k, -74]} />
       {toss && (
         <g className={logClass}>
           <g transform="translate(56, -92) rotate(16)">
@@ -301,22 +516,38 @@ function StandingBody({ wave, toss, logClass, headClass, gazeClass, eyesClosed }
           </g>
         </g>
       )}
-      {wave && <Arm from={[20, -126]} elbow={[38, -138]} to={[40, -166]} />}
-      {toss && <Arm from={[20, -126]} elbow={[42, -112]} to={[56, -96]} />}
-      {!wave && !toss && <Arm from={[20, -126]} elbow={[30, -100]} to={[28, -74]} />}
-      <g transform={toss ? 'translate(2, -155) rotate(7)' : 'translate(0, -155)'}>
-        <IntroHead headClass={headClass} gazeClass={gazeClass} eyesClosed={eyesClosed} />
+      {wave && <Arm o={o} from={[20, -126]} elbow={[38, -138]} to={[40, -166]} />}
+      {toss && <Arm o={o} from={[20, -126]} elbow={[42, -112]} to={[56, -96]} />}
+      {reach && <Arm o={o} from={[20, -126]} elbow={[40, -136]} to={[50, -160]} />}
+      {tune && <Arm o={o} from={[20, -126]} elbow={[38, -106]} to={[52, -104]} />}
+      {!wave && !toss && !reach && !tune && <Arm o={o} from={[20 - k, -126]} elbow={[30 - k, -100]} to={[28 - k, -74]} />}
+      <g transform={headAt}>
+        <IntroHead o={o} headClass={headClass} gazeClass={gazeClass} eyesClosed={eyesClosed} />
       </g>
     </g>
   );
 }
 
-// pose: 'stand' | 'wave' | 'toss' | 'sit' | 'lie' | 'climb'
-//   'toss': standing, the near hand reaching out to put a log on the fire
+// pose: 'stand' | 'wave' | 'toss' | 'walk' | 'reach' | 'tune' | 'sit' |
+//       'lie' | 'climb'  ('sit', 'lie' and 'climb' are medieval-only)
+//   'toss':  standing, the near hand reaching out to put a log on the fire
+//   'walk':  seen from the side (city outfit only), walking to the right:
+//            face, toes and the side of the body toward where he's going.
+//            legClasses [far, near] / armClasses [far, near] go on the limbs,
+//            each pivoting at the hip / shoulder (the stride is the
+//            scene's CSS)
+//   'reach': the near hand raised to a switch up and to the right
+//   'tune':  the near hand forward at chest height, on a radio's dial
+//   outfit     'medieval' (default) | 'city'
 //   headClass  class on the head (a small tilt animation)
-//   gazeClass  class on the pupils (glancing sideways)
+//   gazeClass  class on the pupils (glancing sideways; the lens glints in
+//              the city outfit)
 //   logClass   class on the log held in the 'toss' pose
-export function IntroSurvivor({ pose = 'stand', headClass, gazeClass, logClass }) {
+export function IntroSurvivor({
+  pose = 'stand', outfit = 'medieval', headClass, gazeClass, logClass, legClasses, armClasses,
+}) {
+  const o = OUTFITS[outfit] || OUTFITS.medieval;
+  if (pose === 'walk') return <WalkingSide o={o} legClasses={legClasses} armClasses={armClasses} />;
   if (pose === 'lie') {
     // asleep on his back, seen from the side: head in the hood with the face
     // turned up (IntroHeadLying), hands resting on the belly, one knee a
@@ -392,8 +623,11 @@ export function IntroSurvivor({ pose = 'stand', headClass, gazeClass, logClass }
     <g>
       <Shadow />
       <StandingBody
+        o={o}
         wave={pose === 'wave'}
         toss={pose === 'toss'}
+        reach={pose === 'reach'}
+        tune={pose === 'tune'}
         logClass={logClass}
         headClass={headClass}
         gazeClass={gazeClass}
