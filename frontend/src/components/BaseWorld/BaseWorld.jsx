@@ -189,9 +189,13 @@ const BUTTERFLIES = [
   { x: 302, y: 229, delay: 2.7, duration: 4.9, cL: '#e8e8f0', cR: '#e86a8a' },
 ];
 
-function BaseWorld({ stageKey, buildStages = [], justBuilt }) {
+// hiddenKey: a built stage not to draw yet (App holds a building back while
+// the story intro its build triggered plays, then pops it in). The world
+// itself still follows stageKey, so a world's first building held back shows
+// that world empty rather than the previous one.
+function BaseWorld({ stageKey, buildStages = [], justBuilt, hiddenKey = null }) {
   const built = builtCountFromKey(buildStages, stageKey);
-  const has = (key) => buildStages.slice(0, built).some((s) => s.key === key);
+  const has = (key) => key !== hiddenKey && buildStages.slice(0, built).some((s) => s.key === key);
 
   // Which world's scenery to show. Only the sky/ground gradient palette and
   // the building set depend on this — time/season/weather/holiday keep

@@ -508,14 +508,11 @@ function App() {
     }, POP_PAUSE_MS);
   }, [pendingIntroId, completeIntro, heldKey, popBuilt]);
 
-  // What the world view shows as built: without a building still held back
-  // by its intro (and so without the residents arriving with it).
-  const heldIndex = heldBuilt && !heldBuilt.popping
-    ? buildStages.findIndex((s) => s.key === heldBuilt.key)
-    : -1;
-  const worldStageKey = heldIndex > 0
-    ? buildStages[heldIndex - 1].key
-    : heldIndex === 0 ? 'camp' : baseStageKey;
+  // A building still held back by its intro is hidden from the world view
+  // (and with it the residents arriving with it). The world itself follows
+  // the real stage, so after a world's first build its intro hands over to
+  // the new world, empty, rather than back to the previous one.
+  const hiddenKey = heldBuilt && !heldBuilt.popping ? heldBuilt.key : null;
 
   // Tasks for the day being viewed
   const dayMissions = missions.filter((m) => m.date === selectedDate);
@@ -886,7 +883,8 @@ function App() {
                     refresh before the real data arrives. */}
                 {stateLoaded && buildStages.length > 0 ? (
                   <BaseStatus
-                    stageKey={worldStageKey}
+                    stageKey={baseStageKey}
+                    hiddenKey={hiddenKey}
                     buildStages={buildStages}
                     justBuilt={justBuilt}
                     nextStage={nextStage}
