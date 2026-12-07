@@ -21,6 +21,8 @@ const INTROS = [
   { id: 'city_neon', world: 'city', afterStage: 'street' },
   { id: 'city_static', world: 'city', afterStage: 'shop' },
   { id: 'city_summit', world: 'city', afterStage: 'skyscraper' },
+  { id: 'space_landing', world: 'space', afterStage: 'landing-pad' },
+  { id: 'space_reply', world: 'space', afterStage: 'comms-tower' },
 ];
 
 const INTRO_IDS = INTROS.map((i) => i.id);

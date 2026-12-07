@@ -2,6 +2,7 @@
 // triggers in backend/data/intros.js; a new intro needs an entry in all three.
 import { AwakeningScene, NeighboursScene, WatchtowerScene } from './medieval';
 import { NeonScene, StaticScene, SummitScene } from './city';
+import { LandingScene, ReplyScene } from './space';
 
 export const INTRO_SCENES = {
   medieval_awakening: AwakeningScene,
@@ -10,4 +11,6 @@ export const INTRO_SCENES = {
   city_neon: NeonScene,
   city_static: StaticScene,
   city_summit: SummitScene,
+  space_landing: LandingScene,
+  space_reply: ReplyScene,
 };

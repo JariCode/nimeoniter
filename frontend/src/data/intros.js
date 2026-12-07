@@ -32,7 +32,8 @@
 // playing to the end only close it. An unknown id is ignored.
 // Set it back to null after testing.
 // Values: 'medieval_awakening' | 'medieval_neighbours' | 'medieval_watchtower' |
-//         'city_neon' | 'city_static' | 'city_summit'
+//         'city_neon' | 'city_static' | 'city_summit' |
+//         'space_landing' | 'space_reply'
 export const TEST_INTRO = null;
 
 export const INTRO_CONTENT = {
@@ -88,5 +89,24 @@ export const INTRO_CONTENT = {
       'Waiting.',
     ],
     captionTimes: [2.5, 9, 15.5],
+  },
+  space_landing: {
+    duration: 20,
+    lines: [
+      'Closer than ever.',
+      'Close enough to answer.',
+    ],
+    captionTimes: [3, 14.5],
+  },
+  space_reply: {
+    duration: 22,
+    lines: [
+      'For so long, it only called.',
+      'Tonight, I answered.',
+      'And it knew what I was.',
+    ],
+    // 5.5: the send key is pressed (24–30% of 22 s); 15.5: the reply has
+    // reached the dish, a second before the REBUILDER DETECTED panel (75%)
+    captionTimes: [2.5, 5.5, 15.5],
   },
 };

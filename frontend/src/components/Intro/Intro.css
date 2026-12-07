@@ -759,6 +759,286 @@
   92%, 100% { transform: scale(1.6); }
 }
 
+/* ===== space_landing ===== */
+
+/* the shuttle descends on its thrusters and touches down at 6 s; both of
+   its layer groups (behind and in front of the survivor) run this, in step */
+.intro-sl-ship {
+  animation: intro-sl-ship var(--intro-len) linear both;
+}
+@keyframes intro-sl-ship {
+  0%        { transform: translateY(-560px); animation-timing-function: cubic-bezier(0.2, 0.55, 0.35, 1); }
+  30%, 100% { transform: translateY(0); }
+}
+/* flames until touchdown, then off */
+.intro-sl-flame {
+  opacity: 0;
+  animation: intro-sl-flame var(--intro-len) linear both;
+}
+@keyframes intro-sl-flame {
+  0%, 28%   { opacity: 1; }
+  33%, 100% { opacity: 0; }
+}
+.intro-sl-flicker {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: intro-sl-flicker 0.14s ease-in-out infinite alternate;
+}
+@keyframes intro-sl-flicker {
+  from { transform: scaleY(0.88) scaleX(1.06); }
+  to   { transform: scaleY(1.06) scaleX(0.94); }
+}
+/* dust and gas pushed out along the deck at touchdown, gone before the
+   hatch opens */
+.intro-sl-dust {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: var(--intro-len) ease-out both;
+}
+.intro-sl-dust--l { animation-name: intro-sl-dust-l; }
+.intro-sl-dust--r { animation-name: intro-sl-dust-r; }
+@keyframes intro-sl-dust-l {
+  0%, 25%   { opacity: 0; transform: translateX(0) scale(0.2, 0.4); }
+  31%       { opacity: 0.9; }
+  52%, 100% { opacity: 0; transform: translateX(-190px) scale(1.7, 1.3); }
+}
+@keyframes intro-sl-dust-r {
+  0%, 25%   { opacity: 0; transform: translateX(0) scale(0.2, 0.4); }
+  31%       { opacity: 0.9; }
+  52%, 100% { opacity: 0; transform: translateX(190px) scale(1.7, 1.3); }
+}
+.intro-sl-beacon {
+  animation: intro-sl-beacon 1.2s steps(1, end) infinite;
+}
+@keyframes intro-sl-beacon {
+  0%  { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+/* the rear hatch stands closed until touchdown is over, then swings down
+   from its sill into the ramp (36–44%); light spills out as it opens */
+.intro-sl-ramp {
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  animation: intro-sl-ramp var(--intro-len) ease-in-out both;
+}
+@keyframes intro-sl-ramp {
+  0%, 36%   { transform: rotate(-107.5deg); }
+  44%, 100% { transform: rotate(0deg); }
+}
+.intro-sl-spill {
+  animation: intro-sl-spill var(--intro-len) ease-out both;
+}
+@keyframes intro-sl-spill {
+  0%, 37%   { opacity: 0; }
+  44%, 100% { opacity: 1; }
+}
+/* out of the rear (from 42%: still inside, hidden by the hull, coming into
+   view past its rear end), down the ramp (49–64%) and onto the deck; the
+   standing figure takes over at 68% */
+.intro-sl-walking {
+  opacity: 0;
+  animation: intro-sl-walking var(--intro-len) linear both;
+}
+@keyframes intro-sl-walking {
+  /* on the ramp the feet stay 9px above its centreline: the top of the
+     plate plus room for the trailing foot on the slope */
+  0%, 42%   { opacity: 0; transform: translate(0, -9px); }
+  45%       { opacity: 1; transform: translate(15px, -9px); }
+  49%       { transform: translate(52px, -9px); }
+  64%       { transform: translate(204px, 39px); }
+  67%       { opacity: 1; transform: translate(236px, 48px); }
+  68%, 100% { opacity: 0; transform: translate(236px, 48px); }
+}
+/* the stride, as city_neon's (legs / arms from hip / shoulder, near ones
+   in the opposite phase), from 42% to 67% */
+.intro-sl-leg,
+.intro-sl-arm {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: intro-sl-leg calc(var(--intro-len) * 0.05) ease-in-out calc(var(--intro-len) * 0.42) 5;
+}
+.intro-sl-arm {
+  animation-name: intro-sl-arm;
+}
+.intro-sl-leg--b,
+.intro-sl-arm--b {
+  animation-direction: reverse;
+}
+@keyframes intro-sl-leg {
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(-22deg); }
+  75%      { transform: rotate(22deg); }
+}
+@keyframes intro-sl-arm {
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(30deg); }
+  75%      { transform: rotate(-30deg); }
+}
+/* at the foot of the ramp: turns to the viewer on the spot where the walk
+   ended (no gliding forward with still legs) */
+.intro-sl-stand {
+  animation: intro-sl-stand var(--intro-len) linear both;
+}
+@keyframes intro-sl-stand {
+  0%, 67%   { opacity: 0; }
+  68%, 100% { opacity: 1; }
+}
+/* looks up toward the ark (a small tilt only) */
+.intro-sl-look {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+  transform: rotate(-8deg);
+  animation: intro-sl-look var(--intro-len) ease-in-out both;
+}
+@keyframes intro-sl-look {
+  0%, 74%   { transform: rotate(0deg); }
+  82%, 100% { transform: rotate(-8deg); }
+}
+.intro-sl-gaze {
+  transform: translate(4px, -3px);
+  animation: intro-sl-gaze var(--intro-len) ease-in-out both;
+}
+@keyframes intro-sl-gaze {
+  0%, 74%   { transform: translate(0, 0); }
+  82%, 100% { transform: translate(4px, -3px); }
+}
+/* the ark drifts slowly across the stars */
+.intro-sl-ark {
+  animation: intro-sl-ark var(--intro-len) linear both;
+}
+@keyframes intro-sl-ark {
+  from { transform: translate(-110px, 26px); }
+  to   { transform: translate(0, 0); }
+}
+
+/* ===== space_reply ===== */
+
+/* the dish and the two small arrays turn toward the ark (pivot: the mount,
+   the centre of each group's box) */
+.intro-sr-dish,
+.intro-sr-array {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: intro-sr-dish var(--intro-len) ease-in-out both;
+}
+.intro-sr-array {
+  animation-name: intro-sr-array;
+}
+@keyframes intro-sr-dish {
+  0%, 4%    { transform: rotate(-110deg); }
+  22%, 100% { transform: rotate(0deg); }
+}
+@keyframes intro-sr-array {
+  0%, 6%    { transform: rotate(80deg); }
+  20%, 100% { transform: rotate(0deg); }
+}
+/* the send key lights under the hand */
+.intro-sr-key {
+  animation: intro-sr-key var(--intro-len) linear both;
+}
+@keyframes intro-sr-key {
+  0%, 23%   { fill: #ff7a5a; }
+  24%, 30%  { fill: #fff3c4; }
+  31%, 100% { fill: #ff7a5a; }
+}
+/* the signal leaves the dish for the ark (25–38%); the answer comes back
+   down (60–70%) */
+.intro-sr-out,
+.intro-sr-in {
+  opacity: 0;
+  animation: var(--intro-len) linear both;
+}
+.intro-sr-out { animation-name: intro-sr-out; }
+.intro-sr-in  { animation-name: intro-sr-in; }
+@keyframes intro-sr-out {
+  0%, 25%   { opacity: 0; transform: translateX(80px); }
+  26%       { opacity: 1; }
+  36%       { opacity: 1; }
+  38%, 100% { opacity: 0; transform: translateX(240px); }
+}
+@keyframes intro-sr-in {
+  0%, 60%   { opacity: 0; transform: translateX(240px); }
+  61%       { opacity: 1; }
+  69%       { opacity: 1; }
+  70%, 100% { opacity: 0; transform: translateX(80px); }
+}
+/* the ark flares as it answers; the dish glows as the answer lands */
+.intro-sr-flare {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: intro-sr-flare var(--intro-len) ease-in-out both;
+}
+@keyframes intro-sr-flare {
+  0%, 57%   { transform: scale(1); }
+  60%       { transform: scale(1.7); }
+  66%, 100% { transform: scale(1); }
+}
+.intro-sr-dishglow {
+  animation: intro-sr-dishglow var(--intro-len) ease-out both;
+}
+@keyframes intro-sr-dishglow {
+  0%, 69%   { opacity: 0; }
+  71%       { opacity: 0.9; }
+  78%, 100% { opacity: 0; }
+}
+/* the cursor blinks through the silence */
+.intro-sr-cursor {
+  animation: intro-sr-cursor 0.8s steps(1, end) infinite;
+}
+@keyframes intro-sr-cursor {
+  0%  { opacity: 1; }
+  50% { opacity: 0; }
+}
+/* the hologram over the console (75%), then its words (79%) */
+.intro-sr-holo {
+  animation: intro-sr-holo var(--intro-len) linear both;
+}
+@keyframes intro-sr-holo {
+  0%, 75%   { opacity: 0; }
+  78%, 100% { opacity: 1; }
+}
+.intro-sr-text {
+  animation: intro-sr-text var(--intro-len) linear both;
+}
+@keyframes intro-sr-text {
+  0%, 79%   { opacity: 0; }
+  80%       { opacity: 1; }
+  81%       { opacity: 0.4; }
+  82%, 100% { opacity: 1; }
+}
+/* bent over the console; looks up after the signal, back down in the
+   silence, up again with the answer (a small tilt only) */
+.intro-sr-look {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+  transform: rotate(-10deg);
+  animation: intro-sr-look var(--intro-len) ease-in-out both;
+}
+@keyframes intro-sr-look {
+  0%, 24%   { transform: rotate(0deg); }
+  30%, 42%  { transform: rotate(-10deg); }
+  48%, 56%  { transform: rotate(0deg); }
+  62%, 100% { transform: rotate(-10deg); }
+}
+.intro-sr-gaze {
+  transform: translate(4px, -3px);
+  animation: intro-sr-gaze var(--intro-len) ease-in-out both;
+}
+@keyframes intro-sr-gaze {
+  0%, 24%   { transform: translate(0, 0); }
+  30%, 42%  { transform: translate(4px, -3px); }
+  48%, 56%  { transform: translate(0, 0); }
+  62%, 100% { transform: translate(4px, -3px); }
+}
+.intro-sr-ark {
+  animation: intro-sr-ark var(--intro-len) linear both;
+}
+@keyframes intro-sr-ark {
+  from { transform: translate(-24px, 8px); }
+  to   { transform: translate(0, 0); }
+}
+
 /* Reduced motion: no movement at all, same as the rest of the game — each
    scene shows its key frame, captions appear without a fade. */
 @media (prefers-reduced-motion: reduce) {
