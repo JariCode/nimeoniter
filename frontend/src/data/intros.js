@@ -19,6 +19,12 @@
 //   lines         2–4 English caption lines, faded in one at a time at the
 //                 bottom of the screen
 //   captionTimes  when each line appears, in seconds from the start
+//   showsBuilding optional: true when the intro itself shows the finished
+//                 building it comes before (city_neon walks down the new
+//                 street). The building is then not held back during the
+//                 intro: it is already in place behind it (also while the
+//                 intro fades out) and doesn't pop in. Leave it out for
+//                 intros that don't show their building finished.
 
 // Force an intro for testing: set this to an intro id, and that intro opens
 // as soon as the game has loaded, whatever seenIntros or its trigger says.
@@ -58,6 +64,7 @@ export const INTRO_CONTENT = {
   },
   city_neon: {
     duration: 20,
+    showsBuilding: true,
     lines: [
       'A city, asleep for a long time.',
       'Time to wake it up.',

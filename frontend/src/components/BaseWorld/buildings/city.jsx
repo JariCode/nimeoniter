@@ -203,10 +203,12 @@ export function Diner({ justBuilt }) {
 
 // STREET — the city's first build: a paved lane with painted lines and a
 // lamppost, laid across the foreground where the field once grew (occupies
-// the same ground-level real estate)
-export function Street({ justBuilt }) {
+// the same ground-level real estate). Unlike the other buildings it never
+// pops in: it is the city's ground, already there the moment the player
+// moves to the city (city_neon's intro walks down it, finished).
+export function Street() {
   return (
-    <g className={justBuilt === 'street' ? 'building-pop' : undefined}>
+    <g>
     <g>
       <rect x="0" y="225" width="400" height="24" fill="#18161f" opacity="0.85" />
       {/* dashed centre line across the whole street: 20-long dashes every

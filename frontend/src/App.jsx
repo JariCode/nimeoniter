@@ -387,13 +387,17 @@ function App() {
     const builtKey = nextStage.key;
     // A story intro this build triggers comes first (see Story intros below).
     const dueIntro = introDueOnBuild(builtKey);
+    // An intro that shows the finished building itself (city_neon's street)
+    // doesn't hold it back: it is already in place behind the intro, also
+    // while the intro fades out, and it never pops in.
+    const introShowsIt = !!dueIntro && !!INTRO_CONTENT[dueIntro]?.showsBuilding;
     if (!dueIntro) popBuilt(builtKey);
     try {
       const token = await getToken();
       const data = await buildApi(token);
       // the intro opens by itself in this same render: applyState makes it
       // pending (see pendingIntro below)
-      if (dueIntro) setHeldBuilt({ key: builtKey, popping: false });
+      if (dueIntro && !introShowsIt) setHeldBuilt({ key: builtKey, popping: false });
       applyState(data);
       queueUnlocked(data.unlockedNow);
       if (isWorldFinalStage(buildStages, builtKey)) {

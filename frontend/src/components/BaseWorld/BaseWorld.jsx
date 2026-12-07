@@ -1276,7 +1276,7 @@ function BaseWorld({ stageKey, buildStages = [], justBuilt, hiddenKey = null }) 
             casino) now sit deep enough into its depth band that if it
             painted later (as it used to, alongside the medieval TENT) it
             would draw its dark road rect right over their lower halves. */}
-        {isCity && has('street') && <Street justBuilt={justBuilt} />}
+        {isCity && has('street') && <Street />}
 
         {/* LANDING PAD — the space world's first build: a metal deck with a
             glowing landing ring, painted here for the same reason the
