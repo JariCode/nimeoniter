@@ -19,12 +19,21 @@
 //   lines         2–4 English caption lines, faded in one at a time at the
 //                 bottom of the screen
 //   captionTimes  when each line appears, in seconds from the start
+//   captionsEnd   optional: when all the lines (and the dark band behind
+//                 them) fade away, in seconds from the start. Without it
+//                 they stay until the intro ends.
 //   showsBuilding optional: true when the intro itself shows the finished
 //                 building it comes before (city_neon walks down the new
 //                 street). The building is then not held back during the
 //                 intro: it is already in place behind it (also while the
 //                 intro fades out) and doesn't pop in. Leave it out for
 //                 intros that don't show their building finished.
+//   ending        optional: true for the game's ending (space_finale). It
+//                 plays after its building (backend playsAfterBuild: after
+//                 WorldComplete and the popups), and is followed by the
+//                 credits and the CONTINUE / NEW CYCLE choice
+//                 (components/Intro/Finale.jsx). It is marked seen when the
+//                 credits end or are skipped.
 
 // Force an intro for testing: set this to an intro id, and that intro opens
 // as soon as the game has loaded, whatever seenIntros or its trigger says.
@@ -33,8 +42,19 @@
 // Set it back to null after testing.
 // Values: 'medieval_awakening' | 'medieval_neighbours' | 'medieval_watchtower' |
 //         'city_neon' | 'city_static' | 'city_summit' |
-//         'space_landing' | 'space_reply'
+//         'space_landing' | 'space_reply' | 'space_finale'
+// 'space_finale' plays the whole ending: the scene, the credits and the
+// choice (CONTINUE / NEW CYCLE). In the test nothing is reset: Start over
+// only shows the cycle screen.
 export const TEST_INTRO = null;
+
+// Open part of the ending for testing, without playing through the game:
+//   'credits'  the credits (with the player's own stats), then the choice
+//   'cycle'    the cycle screen shown after a reset (with the next cycle's
+//              number)
+// Nothing is marked seen or reset: the buttons only close the test.
+// Set it back to null after testing.
+export const TEST_ENDING = null;
 
 export const INTRO_CONTENT = {
   medieval_awakening: {
@@ -44,7 +64,7 @@ export const INTRO_CONTENT = {
       'No one left. Nothing built.',
       'Only the fire… and one star that never moves.',
     ],
-    captionTimes: [1.5, 7, 12.5],
+    captionTimes: [1.5, 7, 10.5],
   },
   medieval_neighbours: {
     duration: 18,
@@ -108,5 +128,21 @@ export const INTRO_CONTENT = {
     // 5.5: the send key is pressed (24–30% of 22 s); 15.5: the reply has
     // reached the dish, a second before the REBUILDER DETECTED panel (75%)
     captionTimes: [2.5, 5.5, 15.5],
+  },
+  space_finale: {
+    duration: 40,
+    ending: true,
+    lines: [
+      'An ark — built by a civilisation far beyond ours.',
+      'It carried everything they knew, waiting for someone to rise this far.',
+      'You did.',
+      'And there is so much more out there.',
+    ],
+    // 5: the ark settles over the station; 23: the archive's lights come on
+    // row by row; 27.5: the three worlds on the holo screens; 31.5: the
+    // unknown places flicker in
+    captionTimes: [5, 23, 27.5, 31.5],
+    // gone as the white flash into the credits begins (89% = 35.6 s)
+    captionsEnd: 35.2,
   },
 };

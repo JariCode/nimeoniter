@@ -18,12 +18,16 @@ import Assistant from './components/Assistant/Assistant';
 import RotateNotice from './components/RotateNotice/RotateNotice';
 import { useIsPortraitPhone } from './components/RotateNotice/useIsPortraitPhone';
 import Intro from './components/Intro/Intro';
-import { INTRO_CONTENT, TEST_INTRO } from './data/intros';
+import Finale from './components/Intro/Finale';
+import FinaleChoice from './components/Intro/FinaleChoice';
+import CycleConfirm from './components/Intro/CycleConfirm';
+import CycleScreen from './components/Intro/CycleScreen';
+import { INTRO_CONTENT, TEST_INTRO, TEST_ENDING } from './data/intros';
 import { currentWorldFromBuilt } from './data/world';
 import { todayKey } from './data/dateUtils';
 import { getHoliday } from './data/holiday';
 import { getTimeOfDay } from './data/timeOfDay';
-import { fetchConfig, fetchState, addTaskApi, completeTaskApi, uncompleteTaskApi, removeTaskApi, buildApi, askAssistantApi, fetchAssistantHistory, markIntroSeenApi } from './lib/api';
+import { fetchConfig, fetchState, addTaskApi, completeTaskApi, uncompleteTaskApi, removeTaskApi, buildApi, askAssistantApi, fetchAssistantHistory, markIntroSeenApi, newCycleApi } from './lib/api';
 import './App.css';
 
 function levelFromXp(xp) {
@@ -47,6 +51,9 @@ const REVEAL_WORD_MS = 70;
 // in full, not behind the intro's fade).
 const POP_MS = 900;
 const POP_PAUSE_MS = 700;
+// The ending (an intro with playsAfterBuild) opens this long after
+// WorldComplete and the popups of its build have gone.
+const ENDING_PAUSE_MS = 1500;
 
 function App() {
   // Check Clerk authentication status
@@ -79,6 +86,10 @@ function App() {
   // the player's saved list (null until the state has loaded).
   const [introTriggers, setIntroTriggers] = useState([]);
   const [seenIntros, setSeenIntros] = useState(null);
+  // For the ending: how many achievements the player has (the credits'
+  // stats) and which cycle of the game this is.
+  const [unlockedCount, setUnlockedCount] = useState(0);
+  const [cycle, setCycle] = useState(1);
 
   // AI assistant: whether the chat is open, the saved conversation, whether a
   // request is in flight, and how far the newest reply has been revealed.
@@ -103,6 +114,8 @@ function App() {
     setBaseStageIndex(data.baseStageIndex ?? -1);
     setMissions(Array.isArray(data.missions) ? data.missions : []);
     setSeenIntros(Array.isArray(data.seenIntros) ? data.seenIntros : null);
+    setUnlockedCount(Array.isArray(data.unlockedAchievements) ? data.unlockedAchievements.length : 0);
+    setCycle(typeof data.cycle === 'number' ? data.cycle : 1);
   }
 
   // Load config once, and the player's state on sign-in. The backend runs
@@ -403,6 +416,10 @@ function App() {
       if (isWorldFinalStage(buildStages, builtKey)) {
         setWorldCompleteShown(true);
       }
+      // The ending comes after this build's WorldComplete and popups (set in
+      // the same render as they are, so it can't open ahead of them).
+      const endingIntro = endingDueOnBuild(builtKey);
+      if (endingIntro) setEndingWait(endingIntro);
     } catch (err) {
       console.error('Build failed:', err);
     }
@@ -456,17 +473,36 @@ function App() {
   // { key, popping }
   const [heldBuilt, setHeldBuilt] = useState(null);
   // The unseen intro (if any) that building `key` triggers.
+  // An intro with playsAfterBuild (the ending) is not one of these: it
+  // plays after its building, see endingWait below.
   function introDueOnBuild(key) {
     if (!Array.isArray(seenIntros)) return null;
     const intro = introTriggers.find((i) =>
-      i.afterStage === key && INTRO_CONTENT[i.id] &&
+      i.afterStage === key && !i.playsAfterBuild && INTRO_CONTENT[i.id] &&
       !seenIntros.includes(i.id) && !introsDoneThisSession.includes(i.id));
     return intro ? intro.id : null;
   }
+  // The unseen playsAfterBuild intro (if any) that building `key` triggers.
+  function endingDueOnBuild(key) {
+    if (!Array.isArray(seenIntros)) return null;
+    const intro = introTriggers.find((i) =>
+      i.afterStage === key && i.playsAfterBuild && INTRO_CONTENT[i.id] &&
+      !seenIntros.includes(i.id) && !introsDoneThisSession.includes(i.id));
+    return intro ? intro.id : null;
+  }
+  // The ending, just triggered by a build, waits (isn't pending) until that
+  // build's WorldComplete, LevelUp and achievement popups have all gone,
+  // plus a short pause — see the effect below. On a later load it is simply
+  // pending: nothing to wait for.
+  const [endingWait, setEndingWait] = useState(null);
+  // After a new cycle: the cycle screen ({ n, test }); the story (and the
+  // game) waits until it has closed.
+  const [cycleShown, setCycleShown] = useState(null);
   const pendingIntro =
-    stateLoaded && Array.isArray(seenIntros) && !testIntroShown
+    stateLoaded && Array.isArray(seenIntros) && !testIntroShown && !cycleShown
       ? introTriggers.find((intro) => {
         if (seenIntros.includes(intro.id) || introsDoneThisSession.includes(intro.id)) return false;
+        if (intro.id === endingWait) return false;
         if (!INTRO_CONTENT[intro.id]) return false;
         if (intro.afterStage === null) return true;
         const at = buildStages.findIndex((s) => s.key === intro.afterStage);
@@ -482,7 +518,7 @@ function App() {
   // under the opaque overlay, so nothing in it resets.
   const startIntroId = pendingIntro && pendingIntro.afterStage === null ? pendingIntro.id : null;
   // Popups wait for the intro and for the building it held back to pop in.
-  const popupsHeld = !!introId || !!heldBuilt;
+  const popupsHeld = !!introId || !!heldBuilt || !!cycleShown;
 
   // Played to the end or skipped: record it as seen (which also closes it —
   // it is no longer pending). Only the seenIntros list is taken from the
@@ -511,6 +547,92 @@ function App() {
       setTimeout(() => setHeldBuilt(null), POP_MS);
     }, POP_PAUSE_MS);
   }, [pendingIntroId, completeIntro, heldKey, popBuilt]);
+
+  // Release the ending once its build's popups have gone (see endingWait).
+  useEffect(() => {
+    if (!endingWait || worldCompleteShown || levelUpShown || achievementShown || achievementQueue.length > 0) {
+      return undefined;
+    }
+    const t = setTimeout(() => setEndingWait(null), ENDING_PAUSE_MS);
+    return () => clearTimeout(t);
+  }, [endingWait, worldCompleteShown, levelUpShown, achievementShown, achievementQueue]);
+
+  // ----- The ending: credits, the choice, a new cycle -----
+  // The ending intro (INTRO_CONTENT `ending`) plays as Finale: its scene,
+  // then the credits. When the credits end or are skipped it is marked seen,
+  // and the choice opens: CONTINUE closes it, NEW CYCLE asks for
+  // confirmation (CycleConfirm — also reachable from BaseStatus once the
+  // ending has been seen) and resets the game on the backend. Then the
+  // cycle screen, and the story starts again with medieval_awakening.
+  // Test runs (TEST_INTRO / TEST_ENDING) never mark or reset anything.
+  const endingId = pendingIntro && INTRO_CONTENT[pendingIntro.id]?.ending ? pendingIntro.id : null;
+  const testEndingIntroId = testIntroShown && INTRO_CONTENT[testIntroShown]?.ending ? testIntroShown : null;
+  const [testEnding, setTestEnding] = useState(TEST_ENDING === 'credits' || TEST_ENDING === 'cycle' ? TEST_ENDING : null);
+  const testEndingShown = stateLoaded && !testIntroShown ? testEnding : null;
+  // The choice after the credits: null | { test }
+  const [choiceShown, setChoiceShown] = useState(null);
+  // The confirmation window: null | { test }
+  const [confirmShown, setConfirmShown] = useState(null);
+  const [cycleBusy, setCycleBusy] = useState(false);
+  const endingStats = {
+    level,
+    tasksDone: missions.filter((m) => m.done).length,
+    buildings: baseStageIndex + 1,
+    achievements: unlockedCount,
+  };
+  const finishCredits = useCallback(() => {
+    completeIntro(endingId);
+    setChoiceShown({ test: false });
+  }, [completeIntro, endingId]);
+  function finishTestCredits() {
+    closeTestIntro();
+    setTestEnding(null);
+    setChoiceShown({ test: true });
+  }
+  const continueAfterEnding = useCallback(() => setChoiceShown(null), []);
+  const askNewCycle = useCallback((test = false) => setConfirmShown({ test }), []);
+  const cancelNewCycle = useCallback(() => setConfirmShown(null), []);
+  const closeCycleScreen = useCallback(() => setCycleShown(null), []);
+  async function startNewCycle() {
+    if (confirmShown?.test) {
+      // a test: show the cycle screen, reset nothing
+      setConfirmShown(null);
+      setChoiceShown(null);
+      setCycleShown({ n: cycle + 1, test: true });
+      return;
+    }
+    setCycleBusy(true);
+    try {
+      const token = await getToken();
+      const data = await newCycleApi(token);
+      // Everything back to the camp; the cycle screen first, then (with
+      // seenIntros empty) medieval_awakening.
+      applyState(data);
+      setIntrosDoneThisSession([]);
+      setEndingWait(null);
+      setHeldBuilt(null);
+      setJustBuilt(null);
+      setLevelUpShown(null);
+      setWorldCompleteShown(false);
+      setAchievementShown(null);
+      setAchievementQueue([]);
+      stopReveal();
+      setAssistantHistory([]);
+      setSelectedDate(todayKey());
+      setConfirmShown(null);
+      setChoiceShown(null);
+      setCycleShown({ n: data.cycle ?? cycle + 1, test: false });
+    } catch (err) {
+      console.error('New cycle failed:', err);
+      setConfirmShown(null);
+      setNoticeShown("The new cycle couldn't start. Try again in a moment.");
+    } finally {
+      setCycleBusy(false);
+    }
+  }
+  // The ending has been seen: BaseStatus offers NEW CYCLE where Build was.
+  const endingSeen = introTriggers.some((i) => i.playsAfterBuild &&
+    ((Array.isArray(seenIntros) && seenIntros.includes(i.id)) || introsDoneThisSession.includes(i.id)));
 
   // A building still held back by its intro is hidden from the world view
   // (and with it the residents arriving with it). The world itself follows
@@ -580,17 +702,42 @@ function App() {
       {/* Story intro: landscape only — in portrait it unmounts and the
           RotateNotice above shows instead; turning back to landscape
           remounts it, so it starts again from the beginning. */}
-      {isSignedIn && testIntroShown && !isPortraitPhone && (
+      {isSignedIn && testIntroShown && !testEndingIntroId && !isPortraitPhone && (
         <Intro key={`test-${testIntroShown}`} id={testIntroShown} onFinish={closeTestIntro} onSkip={closeTestIntro} />
       )}
-      {isSignedIn && pendingIntroId && !isPortraitPhone && (
+      {isSignedIn && pendingIntroId && !endingId && !isPortraitPhone && (
         <Intro key={pendingIntroId} id={pendingIntroId} onFinish={finishIntro} onSkip={finishIntro} />
       )}
 
+      {/* The ending (scene, then credits), the choice after it, the NEW
+          CYCLE confirmation and the cycle screen. Landscape only, like the
+          intros. */}
+      {isSignedIn && endingId && !isPortraitPhone && (
+        <Finale key={endingId} id={endingId} stats={endingStats} onCreditsDone={finishCredits} />
+      )}
+      {isSignedIn && testEndingIntroId && !isPortraitPhone && (
+        <Finale key={`test-${testEndingIntroId}`} id={testEndingIntroId} stats={endingStats} onCreditsDone={finishTestCredits} />
+      )}
+      {isSignedIn && testEndingShown === 'credits' && !isPortraitPhone && (
+        <Finale key="test-credits" id="space_finale" startAt="credits" stats={endingStats} onCreditsDone={finishTestCredits} />
+      )}
+      {isSignedIn && choiceShown && !isPortraitPhone && (
+        <FinaleChoice onContinue={continueAfterEnding} onNewCycle={() => askNewCycle(choiceShown.test)} />
+      )}
+      {isSignedIn && confirmShown && (
+        <CycleConfirm busy={cycleBusy} onConfirm={startNewCycle} onCancel={cancelNewCycle} />
+      )}
+      {isSignedIn && cycleShown && (
+        <CycleScreen cycle={cycleShown.n} onDone={closeCycleScreen} />
+      )}
+      {isSignedIn && testEndingShown === 'cycle' && (
+        <CycleScreen cycle={cycle + 1} onDone={() => setTestEnding(null)} />
+      )}
+
       {/* The loaded game stays hidden while the game-start intro (or a
-          TEST_INTRO) is due — in portrait the RotateNotice covers the screen
-          meanwhile. */}
-      {(started || isSignedIn) && !startIntroId && !testIntroShown && (
+          TEST_INTRO) is due, and during the cycle screen after a reset — in
+          portrait the RotateNotice covers the screen meanwhile. */}
+      {(started || isSignedIn) && !startIntroId && !testIntroShown && !cycleShown && (
         <>
           <div className="user-menu">
             <UserButton
@@ -896,6 +1043,8 @@ function App() {
                     level={level}
                     canBuild={canBuild}
                     onBuild={build}
+                    onNewCycle={endingSeen ? () => askNewCycle(false) : null}
+                    arkLanded={endingSeen}
                   />
                 ) : (
                   isSignedIn && <BaseLoading waking={wakingUp} />

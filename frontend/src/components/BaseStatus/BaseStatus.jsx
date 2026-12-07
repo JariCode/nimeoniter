@@ -1,12 +1,15 @@
 import './BaseStatus.css';
 import BaseWorld from '../BaseWorld/BaseWorld';
 
-function BaseStatus({ stageKey, buildStages, nextStage, resources, level, canBuild, onBuild, justBuilt, hiddenKey }) {
+// onNewCycle: once the game is complete and its ending has been seen, the
+// NEW CYCLE button takes the Build button's place (null hides it).
+// arkLanded: the ending has been seen — the ark's star is gone from the sky.
+function BaseStatus({ stageKey, buildStages, nextStage, resources, level, canBuild, onBuild, justBuilt, hiddenKey, onNewCycle, arkLanded = false }) {
   return (
     <div className="base-status">
       <h2 className="base-status-title">YOUR WORLD</h2>
 
-      <BaseWorld stageKey={stageKey} buildStages={buildStages} justBuilt={justBuilt} hiddenKey={hiddenKey} />
+      <BaseWorld stageKey={stageKey} buildStages={buildStages} justBuilt={justBuilt} hiddenKey={hiddenKey} arkLanded={arkLanded} />
 
       {nextStage ? (
         <div className="base-build">
@@ -45,7 +48,16 @@ function BaseStatus({ stageKey, buildStages, nextStage, resources, level, canBui
           </button>
         </div>
       ) : (
-        <p className="base-build-complete">Your base is fully built.</p>
+        <>
+          <p className="base-build-complete">Your base is fully built.</p>
+          {onNewCycle && (
+            <div className="base-build">
+              <button className="base-build-button" data-testid="base-new-cycle" onClick={onNewCycle}>
+                NEW CYCLE
+              </button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

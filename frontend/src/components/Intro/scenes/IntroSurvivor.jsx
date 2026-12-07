@@ -554,6 +554,70 @@ function TorsoBack() {
   );
 }
 
+// The spacesuit from behind: the suit's back with the life-support pack.
+function SuitBack() {
+  const line = OUTFITS.space.line;
+  return (
+    <g>
+      <path d={SUIT} fill="url(#introSuit)" stroke={line} strokeWidth="2" />
+      <path d="M -23 -78 Q 0 -73 23 -78" stroke={line} strokeWidth="1.4" fill="none" opacity="0.6" />
+      <rect x="-17" y="-130" width="34" height="50" rx="5" fill="#c6cad2" stroke={line} strokeWidth="1.6" />
+      <rect x="-12" y="-124" width="24" height="5" rx="1.5" fill="#aab0ba" stroke={line} strokeWidth="0.8" />
+      <path d="M -10 -110 L 10 -110 M -10 -104 L 10 -104 M -10 -98 L 10 -98" stroke="#848c96" strokeWidth="1.3" />
+      <circle cx="-8" cy="-87" r="1.8" fill="#ffd97a" />
+      <circle cx="8" cy="-87" r="1.8" fill="#3de0ff" />
+    </g>
+  );
+}
+
+// A space boot seen from behind: the rounded heel and its cuff band.
+function SpaceBootBack({ x, y }) {
+  return (
+    <g transform={`translate(${x}, ${y})`}>
+      <path d="M -9 1 L -9 -12 Q -9 -17 0 -17 Q 9 -17 9 -12 L 9 1 Z" fill="#eef0f3" stroke="#5a6068" strokeWidth="1.2" />
+      <path d="M -9 0.5 L 9 0.5" stroke="#848c96" strokeWidth="2.2" />
+      <path d="M -8.5 -12 L 8.5 -12" stroke="#aab0ba" strokeWidth="1.8" />
+    </g>
+  );
+}
+
+// The helmet from behind: the round shell, a seam over the top, the neck
+// seal with its lights. Same size and place as IntroHelmetSide.
+function IntroHelmetBack({ o }) {
+  return (
+    <g>
+      <circle cx="0" cy="-156" r="24" fill="url(#introHelmetShell)" stroke={o.line} strokeWidth="1.2" />
+      <path d="M 0 -180 Q 2 -156 0 -134" stroke={o.line} strokeWidth="1" fill="none" opacity="0.5" />
+      <path d="M -15 -170 Q -20 -160 -18 -148" stroke="#ffffff" strokeWidth="1.6" fill="none" opacity="0.5" strokeLinecap="round" />
+      <path d="M -15 -137 Q 0 -129 15 -137 L 15 -131 Q 0 -123 -15 -131 Z" fill="#c6cad2" stroke={o.line} strokeWidth="0.8" />
+    </g>
+  );
+}
+
+// Walking away from the viewer, seen from behind (space outfit). The legs
+// (with the boots) and arms carry legClasses / armClasses [left, right];
+// each pivots at the hip / shoulder (the stride is the scene's CSS).
+function WalkingBack({ o, legClasses = [], armClasses = [] }) {
+  return (
+    <g>
+      <Shadow />
+      {[-1, 1].map((s, i) => (
+        <g key={s} className={legClasses[i]}>
+          <Leg o={o} hip={[8 * s, -72]} knee={[9 * s, -40]} ankle={[10 * s, -13]} />
+          <SpaceBootBack x={10 * s} y={0} />
+        </g>
+      ))}
+      <SuitBack />
+      {[-1, 1].map((s, i) => (
+        <g key={s} className={armClasses[i]}>
+          <Arm o={o} from={[20 * s, -126]} elbow={[30 * s, -100]} to={[28 * s, -74]} />
+        </g>
+      ))}
+      <IntroHelmetBack o={o} />
+    </g>
+  );
+}
+
 function Shadow({ cx = 0, rx = 28 }) {
   return <ellipse cx={cx} cy="1" rx={rx} ry="6" fill="#000" opacity="0.45" />;
 }
@@ -716,6 +780,8 @@ function StandingBody({ o, wave, toss, reach, tune, logClass, headClass, gazeCla
 //            legClasses [far, near] / armClasses [far, near] go on the limbs,
 //            each pivoting at the hip / shoulder (the stride is the
 //            scene's CSS)
+//   'walkAway': seen from behind (space outfit), walking away from the
+//            viewer; legClasses / armClasses [left, right]
 //   'reach': the near hand raised to a switch up and to the right
 //   'tune':  the near hand forward at chest height, on a radio's dial
 //   outfit     'medieval' (default) | 'city' | 'space'
@@ -728,6 +794,7 @@ export function IntroSurvivor({
 }) {
   const o = OUTFITS[outfit] || OUTFITS.medieval;
   if (pose === 'walk') return <WalkingSide o={o} legClasses={legClasses} armClasses={armClasses} />;
+  if (pose === 'walkAway') return <WalkingBack o={o} legClasses={legClasses} armClasses={armClasses} />;
   if (pose === 'lie') {
     // asleep on his back, seen from the side: head in the hood with the face
     // turned up (IntroHeadLying), hands resting on the belly, one knee a

@@ -20,12 +20,16 @@ function Intro({ id, onFinish, onSkip }) {
   const Scene = INTRO_SCENES[id];
   const [captionsShown, setCaptionsShown] = useState(0);
   const [leaving, setLeaving] = useState(false);
+  const [captionsGone, setCaptionsGone] = useState(false);
 
   useEffect(() => {
     if (!content) return undefined;
     const timers = content.captionTimes.map((t, i) =>
       setTimeout(() => setCaptionsShown((n) => Math.max(n, i + 1)), t * 1000)
     );
+    if (content.captionsEnd) {
+      timers.push(setTimeout(() => setCaptionsGone(true), content.captionsEnd * 1000));
+    }
     timers.push(setTimeout(() => setLeaving(true), (content.duration - FADE_OUT) * 1000));
     timers.push(setTimeout(onFinish, content.duration * 1000));
     return () => timers.forEach(clearTimeout);
@@ -35,7 +39,7 @@ function Intro({ id, onFinish, onSkip }) {
 
   return (
     <div
-      className={`intro-overlay${leaving ? ' intro-overlay--leaving' : ''}`}
+      className={`intro-overlay${leaving ? ' intro-overlay--leaving' : ''}${captionsGone ? ' intro-overlay--no-captions' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label="Story"
