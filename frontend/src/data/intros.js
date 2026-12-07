@@ -24,7 +24,8 @@
 //                 they stay until the intro ends.
 //   showsBuilding optional: true when the intro itself shows the finished
 //                 building it comes before (city_neon walks down the new
-//                 street). The building is then not held back during the
+//                 street, space_landing sets down on the landing pad). The
+//                 building is then not held back during the
 //                 intro: it is already in place behind it (also while the
 //                 intro fades out) and doesn't pop in. Leave it out for
 //                 intros that don't show their building finished.
@@ -112,6 +113,7 @@ export const INTRO_CONTENT = {
   },
   space_landing: {
     duration: 20,
+    showsBuilding: true,
     lines: [
       'Closer than ever.',
       'Close enough to answer.',

@@ -1315,7 +1315,7 @@ function BaseWorld({ stageKey, buildStages = [], justBuilt, hiddenKey = null, ar
             glowing landing ring, painted here for the same reason the
             street is — front-row buildings sit deep enough into its depth
             band that painting it later would draw over their lower halves. */}
-        {isSpace && has('landing-pad') && <LandingPad justBuilt={justBuilt} />}
+        {isSpace && has('landing-pad') && <LandingPad />}
 
         {/* ===== BACK LAYER ===== */}
 

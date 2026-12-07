@@ -30,14 +30,16 @@
 // horizontal band. Occupies the same ground-level real estate the
 // village's field/city's street once did. The front edge (300) reaches
 // the very bottom of the viewBox, running the deck right up under the
-// NIMEONITER sign's own ground shadow (cy 294 in BaseWorld).
+// NIMEONITER sign's own ground shadow (cy 294 in BaseWorld). Like the
+// city's street it never pops in: it is the space world's ground, already
+// there when the player arrives (space_landing's intro sets down on it).
 const PAD_BACK = { y: 216, x0: 50, x1: 370 };
 const PAD_FRONT = { y: 300, x0: -10, x1: 410 };
-export function LandingPad({ justBuilt }) {
+export function LandingPad() {
   const seamCount = 10;
   const stripeCount = 24;
   return (
-    <g className={justBuilt === 'landing-pad' ? 'building-pop' : undefined}>
+    <g>
       <g>
         <path
           d={`M ${PAD_BACK.x0} ${PAD_BACK.y} L ${PAD_BACK.x1} ${PAD_BACK.y} L ${PAD_FRONT.x1} ${PAD_FRONT.y} L ${PAD_FRONT.x0} ${PAD_FRONT.y} Z`}
