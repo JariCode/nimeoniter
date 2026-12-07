@@ -142,10 +142,10 @@ export const INTRO_CONTENT = {
       'You did.',
       'And there is so much more out there.',
     ],
-    // 5: the ark settles over the station; 23: the archive's lights come on
-    // row by row; 27.5: the three worlds on the holo screens; 31.5: the
+    // 22: inside the ark, the archive's lights coming on row by row; 25:
+    // the holo screens wake; 27.5: the three worlds on them; 31.5: the
     // unknown places flicker in
-    captionTimes: [5, 23, 27.5, 31.5],
+    captionTimes: [22, 25, 27.5, 31.5],
     // gone as the white flash into the credits begins (89% = 35.6 s)
     captionsEnd: 35.2,
   },
