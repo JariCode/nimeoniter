@@ -81,14 +81,18 @@
   100% { opacity: 1; transform: translate(0, 0); }
 }
 
-/* Walking in place: a small steady bob (water carrier, sack carrier,
-   shoppers). */
+/* Water carrier, sack carrier, shoppers: a slow breath while they stand
+   with their load. The figure stretches a touch up from its feet (pivot:
+   the bottom of its box), so the feet and shadow stay on the ground — a
+   whole-figure bob made them look like they were hopping. */
 .resident-walk {
-  animation: resident-walk 0.9s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: resident-walk 2.4s ease-in-out infinite;
 }
 @keyframes resident-walk {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-0.7px); }
+  0%, 100% { transform: scaleY(1); }
+  50%      { transform: scaleY(1.02); }
 }
 
 /* Woodcutter's axe: raised back, then chopped down onto the log, pivoting
