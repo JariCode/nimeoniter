@@ -145,6 +145,24 @@
   cursor: pointer;
 }
 
+/* Shown only while Clerk's card is in the window: it renders a moment
+   after the window opens, and after signing in Clerk removes it before
+   this page goes — the button alone would show over the landing page.
+   cl-cardBox is the class Clerk (@clerk/ui 1.40) gives the card's root.
+   Hidden with visibility, so it can't take focus or be tabbed to then. */
+.landing-signin-close {
+  visibility: hidden;
+}
+.landing-signin:has(.cl-cardBox) .landing-signin-close {
+  visibility: visible;
+}
+/* browsers without :has() show it as before */
+@supports not selector(:has(*)) {
+  .landing-signin-close {
+    visibility: visible;
+  }
+}
+
 .landing-signin-close:hover {
   color: #e6e0d2;
 }
