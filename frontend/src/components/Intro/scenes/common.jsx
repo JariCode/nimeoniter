@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { SKY_MOON } from './sky';
 
 // Shared drawing pieces for the story intros (viewBox 0 0 1600 900). Every
 // class here is `intro-` prefixed on purpose: the game's own classes
@@ -13,6 +14,11 @@ import { useMemo } from 'react';
 export function IntroDefs() {
   return (
     <>
+      {/* the moon's glow (= BaseWorld celestialGlow at night) */}
+      <radialGradient id="introMoonGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stopColor="#c8d4e8" stopOpacity="0.55" />
+        <stop offset="100%" stopColor="#c8d4e8" stopOpacity="0" />
+      </radialGradient>
       <radialGradient id="introArkHalo" cx="50%" cy="50%" r="50%">
         <stop offset="0%" stopColor="#d6ecff" stopOpacity="0.95" />
         <stop offset="35%" stopColor="#7ab8ff" stopOpacity="0.45" />
@@ -157,6 +163,20 @@ export function ArkStar({ x, y, size = 1, className }) {
           <circle r="2.6" fill="#ffffff" />
         </g>
       </g>
+    </g>
+  );
+}
+
+// The night moon (at SKY_MOON, see sky.js), drawn as the game draws it
+// (BaseWorld CELESTIAL.night): glow, disc and two craters, all scaled x3.
+export function IntroMoon({ x = SKY_MOON.x, y = SKY_MOON.y, r = SKY_MOON.r }) {
+  const k = r / 15;
+  return (
+    <g>
+      <circle cx={x} cy={y} r={r * 2.6} fill="url(#introMoonGlow)" />
+      <circle cx={x} cy={y} r={r} fill="#e8ecf2" />
+      <circle cx={x - 4 * k} cy={y + 3 * k} r={2 * k} fill="#b8c2d4" opacity="0.5" />
+      <circle cx={x + 3 * k} cy={y + 5 * k} r={1.4 * k} fill="#b8c2d4" opacity="0.4" />
     </g>
   );
 }

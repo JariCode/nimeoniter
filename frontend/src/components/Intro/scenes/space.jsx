@@ -1,4 +1,5 @@
 import { ArkStar, IntroDefs, StarField } from './common';
+import { SKY_MOON, SKY_STAR } from './sky';
 import { IntroSurvivor } from './IntroSurvivor';
 
 // The space world's story intros (world 3). Everything is drawn here: the
@@ -85,7 +86,7 @@ export function SpaceDefs() {
 // The background planet, drawn like BaseWorld's SPACE_PLANET (base, shade
 // and two bands), in its 'day' colours. The bands are clipped to the disc
 // (clipId: a scene-unique id).
-function Planet({ x, y, r, clipId }) {
+export function Planet({ x, y, r, clipId }) {
   return (
     <g>
       <clipPath id={clipId}>
@@ -101,12 +102,15 @@ function Planet({ x, y, r, clipId }) {
   );
 }
 
-// The ark: the same ArkStar as in every intro, small, drifting slowly across
-// the stars over the whole intro (`driftClass`).
-function Ark({ x, y, driftClass, className }) {
+// The ark: the same ArkStar as in every intro, drifting slowly across the
+// stars over the whole intro (`driftClass`). Far bigger than in the
+// village (1–1.1) and the city (1–1.15): in space it is closer than ever,
+// and closer still once it has answered (space_reply; even at its flare
+// it stays clear of the hologram panel below it).
+function Ark({ x, y, size, driftClass, className }) {
   return (
     <g className={driftClass}>
-      <ArkStar x={x} y={y} size={0.55} className={className} />
+      <ArkStar x={x} y={y} size={size} className={className} />
     </g>
   );
 }
@@ -214,8 +218,8 @@ export function LandingScene() {
 
       <rect x="-200" y="-100" width="2000" height="1100" fill="url(#introSpaceSky)" />
       <StarField count={150} seed={41} y0={0} y1={600} dim={0.9} />
-      <Planet x={240} y={170} r={110} clipId="introSlPlanet" />
-      <Ark x={1240} y={180} driftClass="intro-sl-ark" />
+      <Planet x={SKY_MOON.x} y={SKY_MOON.y} r={110} clipId="introSlPlanet" />
+      <Ark x={SKY_STAR.x} y={SKY_STAR.y} size={2.4} driftClass="intro-sl-ark" />
 
       {/* the station far off to the right: dark modules with small lights */}
       <g>
@@ -324,8 +328,10 @@ export function LandingScene() {
 // right of his hand.
 // ---------------------------------------------------------------------------
 
-// The dish's aim: from its pivot (1180,320) to the ark (1350,150).
-const DISH = { x: 1180, y: 320, angle: -45, reach: 240 };
+// The dish's aim: from its pivot (1180,320) to the ark (SKY_STAR, where the
+// star stands in every intro and in the game's sky). reach = the distance,
+// which the signal pulses travel (Intro.css intro-sr-out / intro-sr-in).
+const DISH = { x: 1180, y: 320, angle: -165.2, reach: 502 };
 
 function Dish() {
   return (
@@ -429,8 +435,8 @@ export function ReplyScene() {
 
       <rect x="-200" y="-100" width="2000" height="1100" fill="url(#introSpaceSky)" />
       <StarField count={160} seed={57} y0={0} y1={600} dim={0.9} />
-      <Planet x={260} y={200} r={90} clipId="introSrPlanet" />
-      <Ark x={1350} y={150} driftClass="intro-sr-ark" className="intro-sr-flare" />
+      <Planet x={SKY_MOON.x} y={SKY_MOON.y} r={90} clipId="introSrPlanet" />
+      <Ark x={SKY_STAR.x} y={SKY_STAR.y} size={2.4} driftClass="intro-sr-ark" className="intro-sr-flare" />
 
       {/* station modules behind, on the left */}
       <g>

@@ -23,8 +23,9 @@
 
 import { Well, Hut, House, Field, Storage, Fence } from '../../BaseWorld/buildings/medieval';
 import {
-  IntroDefs, MedievalDefs, ArkStar, StarField, IntroFire,
+  IntroDefs, MedievalDefs, ArkStar, StarField, IntroFire, IntroMoon,
 } from './common';
+import { SKY_STAR } from './sky';
 import { IntroSurvivor } from './IntroSurvivor';
 import { IntroVillager } from './IntroVillager';
 
@@ -80,7 +81,8 @@ export function AwakeningScene() {
       <g className="intro-aw-camera">
         <SkyRect fill="url(#introSkyAwakening)" y={-700} height={1240} />
         <StarField count={170} seed={3} y0={-680} y1={500} />
-        <ArkStar x={1120} y={170} size={1.1} />
+        <IntroMoon />
+        <ArkStar x={SKY_STAR.x} y={SKY_STAR.y} size={1.1} />
 
         {/* distant ridge and treeline */}
         <path d="M -200 540 L -200 495 Q 200 465 520 488 Q 820 448 1120 482 Q 1420 460 1800 492 L 1800 540 Z" fill="#12131d" />
@@ -163,8 +165,9 @@ export function NeighboursScene() {
 
       <SkyRect y={0} height={520} fill="url(#introSkyDusk)" />
       <StarField count={60} seed={7} y0={10} y1={300} dim={0.7} />
-      <ArkStar x={1130} y={170} size={1} />
-      <g transform="translate(1130, 170)">
+      <IntroMoon />
+      <ArkStar x={SKY_STAR.x} y={SKY_STAR.y} size={1} />
+      <g transform={`translate(${SKY_STAR.x}, ${SKY_STAR.y})`}>
         <circle r="80" fill="url(#introArkHalo)" className="intro-nb-flash" />
       </g>
 
@@ -229,11 +232,15 @@ export function NeighboursScene() {
 // ---------------------------------------------------------------------------
 export function WatchtowerScene() {
   const rungs = Array.from({ length: 20 }, (_, i) => 340 + i * 28);
-  const cityLights = [
-    [338, 0, '#3de0ff'], [352, -4, '#ffd23d'], [366, -1, '#ff3d9a'], [382, -6, '#3de0ff'],
-    [398, -2, '#ffd23d'], [414, -9, '#e6f3ff'], [430, -3, '#ff3d9a'], [446, -5, '#3de0ff'],
-    [462, -1, '#ffd23d'], [480, -4, '#e6f3ff'], [496, 0, '#ff3d9a'],
+  // The far-off city: a skyline rising just above the hills on the open
+  // horizon between the house and the watchtower, [x, width, top]. Its
+  // bottom is hidden behind the ridge.
+  const cityTowers = [
+    [748, 18, 392], [768, 14, 384], [784, 22, 372], [808, 12, 386], [822, 20, 362],
+    [844, 16, 378], [862, 26, 350], [890, 14, 374], [906, 20, 366], [928, 12, 382],
+    [942, 22, 370], [966, 16, 386], [984, 18, 378], [1004, 14, 392],
   ];
+  const NEON = ['#3de0ff', '#ffd23d', '#ff3d9a', '#e6f3ff'];
   return (
     <>
       <defs>
@@ -245,24 +252,53 @@ export function WatchtowerScene() {
           <stop offset="100%" stopColor="#1e2540" />
         </linearGradient>
         <radialGradient id="introCityGlow" cx="50%" cy="100%" r="60%">
-          <stop offset="0%" stopColor="#7ab8ff" stopOpacity="0.35" />
-          <stop offset="60%" stopColor="#ff3d9a" stopOpacity="0.12" />
+          <stop offset="0%" stopColor="#9ac8ff" stopOpacity="0.6" />
+          <stop offset="45%" stopColor="#ff3d9a" stopOpacity="0.28" />
+          <stop offset="100%" stopColor="#ff3d9a" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="introCityHaze" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#c86aff" stopOpacity="0.38" />
+          <stop offset="55%" stopColor="#ff3d9a" stopOpacity="0.14" />
           <stop offset="100%" stopColor="#ff3d9a" stopOpacity="0" />
         </radialGradient>
       </defs>
 
       <SkyRect y={0} height={470} fill="url(#introSkyWatch)" />
       <StarField count={140} seed={11} y0={0} y1={390} />
-      <ArkStar x={780} y={150} size={1.1} className="intro-wt-star" />
+      <IntroMoon />
+      <ArkStar x={SKY_STAR.x} y={SKY_STAR.y} size={1.1} className="intro-wt-star" />
 
-      {/* faint lights far beyond the hills */}
+      {/* lights far beyond the hills: a city's glow on the sky, its
+          skyline and lit windows */}
       <g className="intro-wt-lights">
-        <ellipse cx="420" cy="402" rx="170" ry="46" fill="url(#introCityGlow)" />
-        <g transform="translate(0, 402)">
-          {cityLights.map(([x, dy, c], i) => (
-            <circle key={i} cx={x} cy={dy} r="1.8" fill={c} opacity="0.75" className="intro-twinkle" style={{ animationDelay: `${(i % 4) * 0.6}s` }} />
-          ))}
-        </g>
+        <ellipse cx="876" cy="404" rx="300" ry="110" fill="url(#introCityGlow)" />
+        <ellipse cx="876" cy="396" rx="230" ry="70" fill="url(#introCityHaze)" />
+        {cityTowers.map(([x, w, top]) => (
+          <rect key={x} x={x} y={top} width={w} height={420 - top} fill="#1b2340" stroke="#2c3860" strokeWidth="1" />
+        ))}
+        {cityTowers.flatMap(([x, w, top], t) =>
+          Array.from({ length: Math.floor((404 - top) / 9) }, (_, r) =>
+            Array.from({ length: Math.max(1, Math.floor(w / 7)) }, (_, c) => {
+              const k = t * 31 + r * 7 + c * 3;
+              if (k % 3 === 0) return null;
+              return (
+                <rect
+                  key={`${t}-${r}-${c}`}
+                  x={x + 3 + c * 7}
+                  y={top + 5 + r * 9}
+                  width="3"
+                  height="3.5"
+                  fill={NEON[k % 4]}
+                  opacity="0.9"
+                  className={k % 5 === 0 ? 'intro-twinkle' : undefined}
+                  style={k % 5 === 0 ? { animationDelay: `${(k % 4) * 0.6}s` } : undefined}
+                />
+              );
+            })
+          )
+        )}
+        {/* the tallest tower's red warning light */}
+        <circle cx="875" cy="346" r="3" fill="#ff4a4a" className="intro-twinkle" />
       </g>
       <path d="M -200 470 L -200 410 Q 150 390 420 408 Q 700 375 1000 405 Q 1350 380 1800 410 L 1800 470 Z" fill="#151a2a" />
       <rect x="-200" y="455" width="2000" height="500" fill="url(#introGround)" />

@@ -23,7 +23,8 @@
 // The survivor is IntroSurvivor in its city outfit (~180 units tall at
 // scale 1).
 
-import { IntroDefs, ArkStar, StarField } from './common';
+import { IntroDefs, ArkStar, StarField, IntroMoon } from './common';
+import { SKY_STAR } from './sky';
 import { IntroSurvivor } from './IntroSurvivor';
 
 const PINK = '#ff3d9a';
@@ -129,7 +130,7 @@ export function NeonScene() {
   const far = [
     { x: 160, w: 150, top: 300, seed: 1 },
     { x: 320, w: 130, top: 250, seed: 2 },
-    { x: 600, w: 150, top: 150, seed: 3 },
+    { x: 470, w: 150, top: 150, seed: 3 },
     { x: 900, w: 140, top: 130, seed: 4 },
     { x: 1050, w: 130, top: 290, seed: 5 },
     { x: 1300, w: 170, top: 230, seed: 6 },
@@ -143,7 +144,8 @@ export function NeonScene() {
 
       <Sky />
       <StarField count={70} seed={21} y0={0} y1={300} dim={0.6} />
-      <ArkStar x={825} y={232} size={1} className="intro-cn-star" />
+      <IntroMoon />
+      <ArkStar x={SKY_STAR.x} y={SKY_STAR.y} size={1} className="intro-cn-star" />
 
       {/* far buildings: two tall ones frame the star */}
       {far.map((b) => (
@@ -256,12 +258,23 @@ const CS_SCREEN = { x: 898, y: 476, w: 82, h: 78 };
 const NOISE = Array.from({ length: 21 }, (_, i) => `${900 + i * 4},${500 + (rand(i + 3) - 0.5) * 30}`).join(' ');
 const NOISE_DOTS = Array.from({ length: 24 }, (_, i) => [900 + rand(i * 3 + 1) * 78, 480 + rand(i * 5 + 2) * 70]);
 const PULSE = 'M 899 495 L 928 495 L 932 482 L 937 508 L 941 487 L 944 495 L 981 495';
-// Arcs around the star facing the antenna tip (1060,322): centred on 143°,
-// ±22°; radius R from the star.
+// The radio's telescopic antenna: from its foot on the set (976,468),
+// 168 long, pointing straight at the star (SKY_STAR) — up and to the left,
+// passing above the survivor's head.
+const CS_ANT_FOOT = { x: 976, y: 468 };
+const CS_ANT_LEN = 168;
+const csAntDist = Math.hypot(SKY_STAR.x - CS_ANT_FOOT.x, SKY_STAR.y - CS_ANT_FOOT.y);
+const CS_ANT_TIP = {
+  x: Math.round(CS_ANT_FOOT.x + ((SKY_STAR.x - CS_ANT_FOOT.x) / csAntDist) * CS_ANT_LEN),
+  y: Math.round(CS_ANT_FOOT.y + ((SKY_STAR.y - CS_ANT_FOOT.y) / csAntDist) * CS_ANT_LEN),
+};
+// Arcs around the star facing the antenna tip: centred on the direction
+// from the star to the tip, ±22°; radius R from the star.
+const CS_AIM = (Math.atan2(CS_ANT_TIP.y - SKY_STAR.y, CS_ANT_TIP.x - SKY_STAR.x) * 180) / Math.PI;
 const csWave = (r) => {
   const p = (deg) => [Math.cos((deg * Math.PI) / 180) * r, Math.sin((deg * Math.PI) / 180) * r].map((v) => v.toFixed(1));
-  const [x0, y0] = p(121);
-  const [x1, y1] = p(165);
+  const [x0, y0] = p(CS_AIM - 22);
+  const [x1, y1] = p(CS_AIM + 22);
   return `M ${x0} ${y0} A ${r} ${r} 0 0 1 ${x1} ${y1}`;
 };
 const CS_WAVES = [60, 110, 160, 210];
@@ -290,12 +303,13 @@ export function StaticScene() {
       <g className="intro-cs-camera">
         <Sky />
         <StarField count={90} seed={23} y0={0} y1={330} dim={0.7} />
-        <ArkStar x={1260} y={170} size={1.05} />
+        <IntroMoon />
+        <ArkStar x={SKY_STAR.x} y={SKY_STAR.y} size={1.05} />
 
         {/* the signal: wave arcs from the star toward the antenna, once the
             pulse has been found; each lights up in turn on the star's beat */}
         <g className="intro-cs-pulse">
-          <g transform="translate(1260, 170)">
+          <g transform={`translate(${SKY_STAR.x}, ${SKY_STAR.y})`}>
             {CS_WAVES.map((r, i) => (
               <path
                 key={r}
@@ -345,9 +359,17 @@ export function StaticScene() {
           ))}
 
           {/* telescopic antenna, pointing up toward the star */}
-          <line x1="976" y1="468" x2="1060" y2="322" stroke="#8a909a" strokeWidth="2.5" />
-          <line x1="976" y1="468" x2="1010" y2="409" stroke="#a8aeb8" strokeWidth="3.5" />
-          <circle cx="1060" cy="322" r="3.5" fill="#b8bec8" />
+          <line x1={CS_ANT_FOOT.x} y1={CS_ANT_FOOT.y} x2={CS_ANT_TIP.x} y2={CS_ANT_TIP.y} stroke="#8a909a" strokeWidth="2.5" />
+          {/* its thicker lower section, the first 68 of its length */}
+          <line
+            x1={CS_ANT_FOOT.x}
+            y1={CS_ANT_FOOT.y}
+            x2={CS_ANT_FOOT.x + ((CS_ANT_TIP.x - CS_ANT_FOOT.x) * 68) / CS_ANT_LEN}
+            y2={CS_ANT_FOOT.y + ((CS_ANT_TIP.y - CS_ANT_FOOT.y) * 68) / CS_ANT_LEN}
+            stroke="#a8aeb8"
+            strokeWidth="3.5"
+          />
+          <circle cx={CS_ANT_TIP.x} cy={CS_ANT_TIP.y} r="3.5" fill="#b8bec8" />
           {/* carry handle */}
           <path d="M 874 467 Q 920 446 966 467" fill="none" stroke="#2a1d12" strokeWidth="4" />
 
@@ -435,7 +457,8 @@ export function SummitScene() {
 
       <Sky />
       <StarField count={150} seed={29} y0={0} y1={480} />
-      <ArkStar x={1340} y={150} size={1.15} className="intro-su-star" />
+      <IntroMoon />
+      <ArkStar x={SKY_STAR.x} y={SKY_STAR.y} size={1.15} className="intro-su-star" />
 
       {/* the city far below */}
       <rect x="-200" y="470" width="2000" height="200" fill="url(#introNeonHaze)" />
@@ -447,22 +470,23 @@ export function SummitScene() {
 
       {/* the crane: mast, jib, hook */}
       <g stroke="#2e2a38" strokeWidth="4" fill="none">
-        <line x1="296" y1="900" x2="296" y2="200" />
-        <line x1="328" y1="900" x2="328" y2="200" />
-        {Array.from({ length: 14 }, (_, i) => (
+        {/* the jib runs above the star (SKY_STAR), clear of it */}
+        <line x1="296" y1="900" x2="296" y2="110" />
+        <line x1="328" y1="900" x2="328" y2="110" />
+        {Array.from({ length: 15 }, (_, i) => (
           <line key={i} x1="296" y1={900 - i * 50} x2="328" y2={850 - i * 50} />
         ))}
-        <line x1="170" y1="200" x2="1000" y2="200" />
-        <line x1="170" y1="222" x2="1000" y2="222" />
+        <line x1="170" y1="110" x2="1000" y2="110" />
+        <line x1="170" y1="132" x2="1000" y2="132" />
         {Array.from({ length: 21 }, (_, i) => (
-          <line key={i} x1={170 + i * 40} y1="222" x2={190 + i * 40} y2="200" />
+          <line key={i} x1={170 + i * 40} y1="132" x2={190 + i * 40} y2="110" />
         ))}
-        <line x1="312" y1="200" x2="312" y2="150" />
-        <line x1="312" y1="150" x2="980" y2="204" strokeWidth="2" />
-        <line x1="312" y1="150" x2="180" y2="204" strokeWidth="2" />
+        <line x1="312" y1="110" x2="312" y2="60" />
+        <line x1="312" y1="60" x2="980" y2="114" strokeWidth="2" />
+        <line x1="312" y1="60" x2="180" y2="114" strokeWidth="2" />
       </g>
-      <rect x="170" y="222" width="60" height="40" fill="#24202e" />
-      <line x1="900" y1="222" x2="900" y2="312" stroke="#4a4456" strokeWidth="1.5" />
+      <rect x="170" y="132" width="60" height="40" fill="#24202e" />
+      <line x1="900" y1="132" x2="900" y2="312" stroke="#4a4456" strokeWidth="1.5" />
       <path d="M 900 312 L 900 322 Q 900 330 892 328" stroke="#8a8494" strokeWidth="3" fill="none" />
 
       {/* the unfinished top: steel columns, braces and the top girder */}

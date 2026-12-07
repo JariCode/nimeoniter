@@ -121,6 +121,15 @@ const SPARKS = [
   { x: 278, drift: 6, delay: 2.3, duration: 2 },
 ];
 
+// The ark's star — the one bluish star of the story intros (the same
+// drawing as their ArkStar), always in the same place in the sky, clear of
+// the buildings, the moon and the space planet. It grows brighter world by
+// world, as the story comes closer to it. In the village and the city it
+// shows with the other stars (STAR_OPACITY: night, faintly at dusk/dawn);
+// in space, where the stars always show, it always does.
+const ARK_STAR = { x: 165, y: 64 };
+const ARK_STAR_SIZE = { medieval: 0.26, city: 0.34, space: 1.2 };
+
 // Meteors that streak across the night sky now and then — different cycle
 // lengths (co-prime-ish) so the two never line up.
 const SHOOTING_STARS = [
@@ -193,7 +202,9 @@ const BUTTERFLIES = [
 // the story intro its build triggered plays, then pops it in). The world
 // itself still follows stageKey, so a world's first building held back shows
 // that world empty rather than the previous one.
-function BaseWorld({ stageKey, buildStages = [], justBuilt, hiddenKey = null }) {
+// arkLanded: the ending (space_finale) has been seen — the ark has come
+// down, so its star is gone from the sky (a new cycle brings it back).
+function BaseWorld({ stageKey, buildStages = [], justBuilt, hiddenKey = null, arkLanded = false }) {
   const built = builtCountFromKey(buildStages, stageKey);
   const has = (key) => key !== hiddenKey && buildStages.slice(0, built).some((s) => s.key === key);
 
@@ -379,6 +390,13 @@ function BaseWorld({ stageKey, buildStages = [], justBuilt, hiddenKey = null }) 
             <stop offset="45%" stopColor="#6fd8ff" />
             <stop offset="100%" stopColor="#1a4a72" />
           </radialGradient>
+          {/* the ark star's halo (= Intro scenes/common.jsx introArkHalo;
+              keep the two the same) */}
+          <radialGradient id="arkStarHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#d6ecff" stopOpacity="0.95" />
+            <stop offset="35%" stopColor="#7ab8ff" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#4a7aff" stopOpacity="0" />
+          </radialGradient>
           <radialGradient id="spaceBeaconGlow" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="#ff5a5a" stopOpacity="0.85" />
             <stop offset="100%" stopColor="#ff5a5a" stopOpacity="0" />
@@ -395,7 +413,6 @@ function BaseWorld({ stageKey, buildStages = [], justBuilt, hiddenKey = null }) 
         ) : (
           <g>
             <circle cx={celestial.cx} cy={celestial.cy} r={celestial.r} fill={celestial.color} />
-            <circle cx={celestial.cx + 5} cy={celestial.cy - 3} r={celestial.r} fill="#0b0a08" opacity="0.18" />
             <circle cx={celestial.cx - 4} cy={celestial.cy + 3} r="2" fill="#b8c2d4" opacity="0.5" />
             <circle cx={celestial.cx + 3} cy={celestial.cy + 5} r="1.4" fill="#b8c2d4" opacity="0.4" />
           </g>
@@ -441,6 +458,22 @@ function BaseWorld({ stageKey, buildStages = [], justBuilt, hiddenKey = null }) 
                 </g>
               );
             })()}
+          </g>
+        )}
+
+        {/* The ark's star (see ARK_STAR) — drawn like the intros' ArkStar */}
+        {!arkLanded && (isSpace || starOp > 0) && (
+          <g
+            transform={`translate(${ARK_STAR.x}, ${ARK_STAR.y}) scale(${ARK_STAR_SIZE[world] ?? ARK_STAR_SIZE.medieval})`}
+            opacity={isSpace ? 1 : starOp}
+            data-testid="ark-star"
+          >
+            <g className="ark-star-pulse">
+              <circle r="34" fill="url(#arkStarHalo)" />
+              <path d="M 0 -22 L 2 -2 L 22 0 L 2 2 L 0 22 L -2 2 L -22 0 L -2 -2 Z" fill="#cfe6ff" opacity="0.8" />
+              <circle r="5" fill="#e6f3ff" />
+              <circle r="2.6" fill="#ffffff" />
+            </g>
           </g>
         )}
 
