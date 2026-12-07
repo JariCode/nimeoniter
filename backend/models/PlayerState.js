@@ -30,6 +30,13 @@ const playerStateSchema = new mongoose.Schema(
     // Ids of achievements already earned AND rewarded. Each is granted once;
     // once its id is here the reward is never granted again (no undo/redo farm).
     unlockedAchievements: { type: [String], default: [] },
+    // Ids of story intros the player has watched to the end or skipped
+    // (see data/intros.js). `default: undefined` on purpose: a Mongoose array
+    // otherwise defaults to [] even when the field is missing from the stored
+    // document, which would make documents from before intros existed look
+    // like brand-new players. getOrCreateState creates new players with [] and
+    // migrates older documents (field missing) once.
+    seenIntros: { type: [String], default: undefined },
   },
   { timestamps: true }
 );

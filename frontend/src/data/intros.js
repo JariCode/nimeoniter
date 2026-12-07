@@ -1,0 +1,58 @@
+// Story intros — display data only (captions and timings). Which intros exist
+// and which build stage triggers each one comes from the backend
+// (/api/config `intros`, backend/data/intros.js), and the backend records
+// which ones the player has seen (PlayerState.seenIntros). The scene drawing
+// for each id lives in components/Intro/scenes/.
+//
+// An intro always plays FIRST, before the moment it belongs to: the start
+// intro before the game is shown, a build intro before its building is seen
+// (App.jsx holds the building's pop-in and every popup until it closes).
+//
+// To add an intro later (city, space, ending, credits...): add its id and
+// trigger in backend/data/intros.js, its captions/timings here, and its scene
+// component in components/Intro/scenes/index.js.
+//
+// Fields:
+//   duration      total length in seconds; the scene's CSS timeline uses the
+//                 same value (passed to it as --intro-len), and the intro is
+//                 marked seen once it has played to the end
+//   lines         2–4 English caption lines, faded in one at a time at the
+//                 bottom of the screen
+//   captionTimes  when each line appears, in seconds from the start
+
+// Force an intro for testing: set this to an intro id, and that intro opens
+// as soon as the game has loaded, whatever seenIntros or its trigger says.
+// A test intro is never marked seen and never calls the backend — SKIP and
+// playing to the end only close it. An unknown id is ignored.
+// Set it back to null after testing.
+// Values: 'medieval_awakening' | 'medieval_neighbours' | 'medieval_watchtower'
+export const TEST_INTRO = null;
+
+export const INTRO_CONTENT = {
+  medieval_awakening: {
+    duration: 22,
+    lines: [
+      'I woke up alone.',
+      'No one left. Nothing built.',
+      'Only the fire… and one star that never moves.',
+    ],
+    captionTimes: [1.5, 7, 12.5],
+  },
+  medieval_neighbours: {
+    duration: 18,
+    lines: [
+      'The light carried further than I thought.',
+      'Others saw it too.',
+    ],
+    captionTimes: [2.5, 10],
+  },
+  medieval_watchtower: {
+    duration: 22,
+    lines: [
+      'The village stands.',
+      'But the star burns brighter now.',
+      'And far beyond the hills… other lights.',
+    ],
+    captionTimes: [2.5, 9, 16],
+  },
+};

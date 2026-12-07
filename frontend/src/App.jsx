@@ -16,11 +16,14 @@ import Achievement from './components/Achievement/Achievement';
 import Notice from './components/Notice/Notice';
 import Assistant from './components/Assistant/Assistant';
 import RotateNotice from './components/RotateNotice/RotateNotice';
+import { useIsPortraitPhone } from './components/RotateNotice/useIsPortraitPhone';
+import Intro from './components/Intro/Intro';
+import { INTRO_CONTENT, TEST_INTRO } from './data/intros';
 import { currentWorldFromBuilt } from './data/world';
 import { todayKey } from './data/dateUtils';
 import { getHoliday } from './data/holiday';
 import { getTimeOfDay } from './data/timeOfDay';
-import { fetchConfig, fetchState, addTaskApi, completeTaskApi, uncompleteTaskApi, removeTaskApi, buildApi, askAssistantApi, fetchAssistantHistory } from './lib/api';
+import { fetchConfig, fetchState, addTaskApi, completeTaskApi, uncompleteTaskApi, removeTaskApi, buildApi, askAssistantApi, fetchAssistantHistory, markIntroSeenApi } from './lib/api';
 import './App.css';
 
 function levelFromXp(xp) {
@@ -39,6 +42,11 @@ function xpForLevel(lvl) {
 
 // How fast the companion's reply appears, in milliseconds per word
 const REVEAL_WORD_MS = 70;
+// A building's pop-in animation, and the pause before a building held back
+// by a story intro pops in once the intro has closed (so its growth is seen
+// in full, not behind the intro's fade).
+const POP_MS = 900;
+const POP_PAUSE_MS = 700;
 
 function App() {
   // Check Clerk authentication status
@@ -67,6 +75,10 @@ function App() {
   // Achievement display data (id -> {icon,title,desc,reward}) from the backend
   const [achievementsById, setAchievementsById] = useState({});
   const [streak, setStreak] = useState(0);
+  // Story intros: their triggers come from the backend config; seenIntros is
+  // the player's saved list (null until the state has loaded).
+  const [introTriggers, setIntroTriggers] = useState([]);
+  const [seenIntros, setSeenIntros] = useState(null);
 
   // AI assistant: whether the chat is open, the saved conversation, whether a
   // request is in flight, and how far the newest reply has been revealed.
@@ -90,6 +102,7 @@ function App() {
     setResources(data.resources ?? { wood: 0, stone: 0, food: 0 });
     setBaseStageIndex(data.baseStageIndex ?? -1);
     setMissions(Array.isArray(data.missions) ? data.missions : []);
+    setSeenIntros(Array.isArray(data.seenIntros) ? data.seenIntros : null);
   }
 
   // Load config once, and the player's state on sign-in. The backend runs
@@ -109,6 +122,7 @@ function App() {
         const config = await fetchConfig();
         setTaskCatalog(config.taskCatalog || []);
         setBuildStages(config.buildStages || []);
+        setIntroTriggers(config.intros || []);
         setAchievementsById(
           Object.fromEntries((config.achievements || []).map((a) => [a.id, a]))
         );
@@ -362,14 +376,24 @@ function App() {
     resources.stone >= nextStage.cost.stone &&
     resources.food >= nextStage.cost.food;
 
+  // The building's pop-in animation (also brings in residents arriving with it).
+  const popBuilt = useCallback((key) => {
+    setJustBuilt(key);
+    setTimeout(() => setJustBuilt((cur) => (cur === key ? null : cur)), POP_MS);
+  }, []);
+
   async function build() {
     if (!canBuild) return;
     const builtKey = nextStage.key;
-    setJustBuilt(builtKey);
-    setTimeout(() => setJustBuilt((cur) => (cur === builtKey ? null : cur)), 900);
+    // A story intro this build triggers comes first (see Story intros below).
+    const dueIntro = introDueOnBuild(builtKey);
+    if (!dueIntro) popBuilt(builtKey);
     try {
       const token = await getToken();
       const data = await buildApi(token);
+      // the intro opens by itself in this same render: applyState makes it
+      // pending (see pendingIntro below)
+      if (dueIntro) setHeldBuilt({ key: builtKey, popping: false });
       applyState(data);
       queueUnlocked(data.unlockedNow);
       if (isWorldFinalStage(buildStages, builtKey)) {
@@ -397,6 +421,101 @@ function App() {
     setAchievementShown(achievementQueue[0]);
     setAchievementQueue((q) => q.slice(1));
   }, [achievementShown, achievementQueue]);
+
+  // ----- Story intros -----
+  // Rule: an intro always comes FIRST — before the moment it belongs to. The
+  // game-start intro plays before the game is shown at all; an intro tied to
+  // a build stage plays before that building is seen: it opens in the same
+  // render that brings the new building into the state, and the building's
+  // pop-in (with any residents arriving with it), the LevelUp, WorldComplete,
+  // achievements and notices all wait until it has been watched or skipped.
+  // Intros added later (city, space, ending...) follow the same rule through
+  // this code: give them a trigger in backend/data/intros.js.
+  //
+  // The intro to play: the first one (in backend order) the player hasn't
+  // seen whose trigger has been reached — game start, or its build stage
+  // built. It plays as soon as it is due, so one left unwatched (a reload
+  // mid-intro) opens again right after loading. Ids finished/skipped in this
+  // session are skipped too, so a failed "seen" request can't loop an intro
+  // (the backend gets it on a later try).
+  const isPortraitPhone = useIsPortraitPhone();
+  // data/intros.js TEST_INTRO: a known id opens right after loading, bypassing
+  // seenIntros and triggers; closing it never reaches the backend.
+  const testIntroId = TEST_INTRO && INTRO_CONTENT[TEST_INTRO] ? TEST_INTRO : null;
+  const [testIntroOpen, setTestIntroOpen] = useState(testIntroId !== null);
+  const testIntroShown = testIntroOpen && stateLoaded ? testIntroId : null;
+  const closeTestIntro = useCallback(() => setTestIntroOpen(false), []);
+  const [introsDoneThisSession, setIntrosDoneThisSession] = useState([]);
+  // A building held back by the intro its build triggered: hidden from the
+  // world until the intro has closed, then popped in after a short pause so
+  // its growth is seen in full; the popups wait until the pop-in is over.
+  // { key, popping }
+  const [heldBuilt, setHeldBuilt] = useState(null);
+  // The unseen intro (if any) that building `key` triggers.
+  function introDueOnBuild(key) {
+    if (!Array.isArray(seenIntros)) return null;
+    const intro = introTriggers.find((i) =>
+      i.afterStage === key && INTRO_CONTENT[i.id] &&
+      !seenIntros.includes(i.id) && !introsDoneThisSession.includes(i.id));
+    return intro ? intro.id : null;
+  }
+  const pendingIntro =
+    stateLoaded && Array.isArray(seenIntros) && !testIntroShown
+      ? introTriggers.find((intro) => {
+        if (seenIntros.includes(intro.id) || introsDoneThisSession.includes(intro.id)) return false;
+        if (!INTRO_CONTENT[intro.id]) return false;
+        if (intro.afterStage === null) return true;
+        const at = buildStages.findIndex((s) => s.key === intro.afterStage);
+        return at !== -1 && baseStageIndex >= at;
+      }) || null
+      : null;
+  // Any intro on screen (or due — in portrait the RotateNotice covers it):
+  // the popups wait while this is set.
+  const introId = testIntroShown || pendingIntro?.id || null;
+  // The game-start intro (medieval_awakening): the loaded game isn't shown
+  // at all until it has been watched or skipped (the loading view,
+  // BaseLoading, shows until then). Other intros keep the game mounted
+  // under the opaque overlay, so nothing in it resets.
+  const startIntroId = pendingIntro && pendingIntro.afterStage === null ? pendingIntro.id : null;
+  // Popups wait for the intro and for the building it held back to pop in.
+  const popupsHeld = !!introId || !!heldBuilt;
+
+  // Played to the end or skipped: record it as seen (which also closes it —
+  // it is no longer pending). Only the seenIntros list is taken from the
+  // response, so a concurrent action's state isn't overwritten by this one.
+  const completeIntro = useCallback(async (id) => {
+    if (!id) return;
+    setIntrosDoneThisSession((done) => (done.includes(id) ? done : [...done, id]));
+    try {
+      const token = await getToken();
+      const data = await markIntroSeenApi(token, id);
+      if (Array.isArray(data.seenIntros)) setSeenIntros(data.seenIntros);
+    } catch (err) {
+      console.error('Marking intro seen failed:', err);
+    }
+  }, [getToken, setIntrosDoneThisSession]);
+  // Once the intro has closed (played to the end or skipped): a short pause
+  // on the world as it was, then the held-back building pops in.
+  const heldKey = heldBuilt?.key ?? null;
+  const pendingIntroId = pendingIntro?.id ?? null;
+  const finishIntro = useCallback(() => {
+    completeIntro(pendingIntroId);
+    if (!heldKey) return;
+    setTimeout(() => {
+      setHeldBuilt({ key: heldKey, popping: true });
+      popBuilt(heldKey);
+      setTimeout(() => setHeldBuilt(null), POP_MS);
+    }, POP_PAUSE_MS);
+  }, [pendingIntroId, completeIntro, heldKey, popBuilt]);
+
+  // What the world view shows as built: without a building still held back
+  // by its intro (and so without the residents arriving with it).
+  const heldIndex = heldBuilt && !heldBuilt.popping
+    ? buildStages.findIndex((s) => s.key === heldBuilt.key)
+    : -1;
+  const worldStageKey = heldIndex > 0
+    ? buildStages[heldIndex - 1].key
+    : heldIndex === 0 ? 'camp' : baseStageKey;
 
   // Tasks for the day being viewed
   const dayMissions = missions.filter((m) => m.date === selectedDate);
@@ -445,17 +564,32 @@ function App() {
 
       {!started && !isSignedIn && <Landing onStart={() => setStarted(true)} />}
 
-      {levelUpShown && <LevelUp level={levelUpShown} onDone={dismissLevelUp} />}
+      {/* While a story intro plays, the popups wait (they mount, and start
+          their own timers, only once it has closed). */}
+      {!popupsHeld && levelUpShown && <LevelUp level={levelUpShown} onDone={dismissLevelUp} />}
 
-      {worldCompleteShown && <WorldComplete onDone={dismissWorldComplete} />}
+      {!popupsHeld && worldCompleteShown && <WorldComplete onDone={dismissWorldComplete} />}
 
-      {achievementShown && (
+      {!popupsHeld && achievementShown && (
         <Achievement achievement={achievementShown} onDone={dismissAchievement} />
       )}
 
-      {noticeShown && <Notice message={noticeShown} onDone={dismissNotice} />}
+      {!popupsHeld && noticeShown && <Notice message={noticeShown} onDone={dismissNotice} />}
 
-      {(started || isSignedIn) && (
+      {/* Story intro: landscape only — in portrait it unmounts and the
+          RotateNotice above shows instead; turning back to landscape
+          remounts it, so it starts again from the beginning. */}
+      {isSignedIn && testIntroShown && !isPortraitPhone && (
+        <Intro key={`test-${testIntroShown}`} id={testIntroShown} onFinish={closeTestIntro} onSkip={closeTestIntro} />
+      )}
+      {isSignedIn && pendingIntroId && !isPortraitPhone && (
+        <Intro key={pendingIntroId} id={pendingIntroId} onFinish={finishIntro} onSkip={finishIntro} />
+      )}
+
+      {/* The loaded game stays hidden while the game-start intro (or a
+          TEST_INTRO) is due — in portrait the RotateNotice covers the screen
+          meanwhile. */}
+      {(started || isSignedIn) && !startIntroId && !testIntroShown && (
         <>
           <div className="user-menu">
             <UserButton
@@ -713,49 +847,60 @@ function App() {
             </UserButton>
           </div>
 
-          <div className="app">
-            <div className="app-left">
-              <Header name="SURVIVOR" level={level} streak={streak} />
-              <EnergyBar energy={levelProgress} xpInto={xpIntoLevel} xpFor={xpForNext} />
-              <DailyProgress
-                xp={todayXp}
-                done={dayMissions.filter((m) => m.done).length}
-                total={dayMissions.length}
-              />
-              <DayNav selectedDate={selectedDate} onChange={setSelectedDate} />
-              <MissionList
-                missions={dayMissions}
-                onComplete={completeMission}
-                onRemove={removeMission}
-              />
-              <AddTask catalog={taskCatalog} addedKeys={addedKeys} onAdd={addTask} />
-              <ResourceBar resources={resources} gain={gain} />
+          {/* Initial load: only the loading view, no game yet — whether the
+              game-start intro comes first is only known once the state has
+              loaded, so nothing of the game is shown before that. */}
+          {isSignedIn && !stateLoaded ? (
+            <div className="app" style={{ display: 'block', maxWidth: '720px' }}>
+              <div className="app-right">
+                <BaseLoading waking={wakingUp} />
+              </div>
             </div>
-
-            <div className="app-right">
-              {/* Hold off rendering the world until both config (buildStages,
-                  which world/stage keys derive from) and state (baseStageKey)
-                  have come back from the backend — otherwise buildStages is
-                  still empty and baseStageKey defaults to 'camp', so
-                  currentWorldFromBuilt briefly reports the medieval village
-                  even for a city player, flashing the wrong world on every
-                  refresh before the real data arrives. */}
-              {stateLoaded && buildStages.length > 0 ? (
-                <BaseStatus
-                  stageKey={baseStageKey}
-                  buildStages={buildStages}
-                  justBuilt={justBuilt}
-                  nextStage={nextStage}
-                  resources={resources}
-                  level={level}
-                  canBuild={canBuild}
-                  onBuild={build}
+          ) : (
+            <div className="app">
+              <div className="app-left">
+                <Header name="SURVIVOR" level={level} streak={streak} />
+                <EnergyBar energy={levelProgress} xpInto={xpIntoLevel} xpFor={xpForNext} />
+                <DailyProgress
+                  xp={todayXp}
+                  done={dayMissions.filter((m) => m.done).length}
+                  total={dayMissions.length}
                 />
-              ) : (
-                isSignedIn && <BaseLoading waking={wakingUp} />
-              )}
+                <DayNav selectedDate={selectedDate} onChange={setSelectedDate} />
+                <MissionList
+                  missions={dayMissions}
+                  onComplete={completeMission}
+                  onRemove={removeMission}
+                />
+                <AddTask catalog={taskCatalog} addedKeys={addedKeys} onAdd={addTask} />
+                <ResourceBar resources={resources} gain={gain} />
+              </div>
+
+              <div className="app-right">
+                {/* Hold off rendering the world until both config (buildStages,
+                    which world/stage keys derive from) and state (baseStageKey)
+                    have come back from the backend — otherwise buildStages is
+                    still empty and baseStageKey defaults to 'camp', so
+                    currentWorldFromBuilt briefly reports the medieval village
+                    even for a city player, flashing the wrong world on every
+                    refresh before the real data arrives. */}
+                {stateLoaded && buildStages.length > 0 ? (
+                  <BaseStatus
+                    stageKey={worldStageKey}
+                    buildStages={buildStages}
+                    justBuilt={justBuilt}
+                    nextStage={nextStage}
+                    resources={resources}
+                    level={level}
+                    canBuild={canBuild}
+                    onBuild={build}
+                  />
+                ) : (
+                  isSignedIn && <BaseLoading waking={wakingUp} />
+                )}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Gated the same way as BaseStatus above: before stateLoaded/
               buildStages arrive, currentWorld defaults to 'medieval', which

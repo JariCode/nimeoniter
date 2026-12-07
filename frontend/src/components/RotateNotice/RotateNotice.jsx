@@ -1,6 +1,6 @@
-import { useSyncExternalStore } from 'react';
 import SurvivorFace from '../Assistant/SurvivorFace';
 import { getHoliday } from '../../data/holiday';
+import { useIsPortraitPhone } from './useIsPortraitPhone';
 import './RotateNotice.css';
 
 // Nimeoniter is designed for landscape on phones: the whole game (tasks +
@@ -15,22 +15,9 @@ import './RotateNotice.css';
 // leave the in-game assistant's fills blank. Mounting only in portrait
 // keeps a single SurvivorFace on screen in landscape, exactly as before.
 
-// Must match the media query in RotateNotice.css
-const PORTRAIT_PHONE = '(orientation: portrait) and (max-width: 600px), (orientation: portrait) and (max-width: 1024px) and (pointer: coarse)';
-
-function subscribe(callback) {
-  const mq = window.matchMedia(PORTRAIT_PHONE);
-  mq.addEventListener('change', callback);
-  return () => mq.removeEventListener('change', callback);
-}
-
-function getSnapshot() {
-  return window.matchMedia(PORTRAIT_PHONE).matches;
-}
-
 function RotateNotice({ world = 'medieval' }) {
   // Re-renders automatically when the device is rotated
-  const isPortraitPhone = useSyncExternalStore(subscribe, getSnapshot);
+  const isPortraitPhone = useIsPortraitPhone();
   if (!isPortraitPhone) return null;
 
   return (

@@ -1,0 +1,393 @@
+/* Story intros (components/Intro). Every class is intro- prefixed: the
+   game's own classes are what the Robot tests look elements up by.
+
+   Scene timelines: each animated element runs once over the intro's whole
+   length (--intro-len, set on the <svg> from the intro's `duration`), with
+   keyframe percentages marking the scene's beats. As elsewhere in the game,
+   CSS animations sit on inner <g>s whose positioning lives in a transform
+   attribute on an outer <g>, so the two never override each other. Each
+   element's base style (no animation) is the scene's key frame. */
+
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  /* Above everything in the game, the header and Clerk's user menu (1000)
+     included; below only the portrait RotateNotice (100000, the intro isn't
+     mounted then anyway) and the legal modal (100010). */
+  z-index: 5000;
+  background: #04050a;
+  overflow: hidden;
+  opacity: 1;
+  /* The overlay itself is opaque from its first frame (the game must never
+     show through); only the scene fades in from black. */
+  transition: opacity 1.2s ease-in;
+}
+.intro-overlay--leaving {
+  opacity: 0;
+}
+@keyframes intro-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.intro-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  animation: intro-fade-in 0.8s ease-out;
+}
+
+.intro-skip {
+  position: absolute;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 2;
+  padding: 8px 16px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  color: #e6e0d2;
+  background: rgba(10, 10, 10, 0.55);
+  border: 1px solid #8a641c;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.intro-skip:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.intro-skip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Dark band at the bottom: the captions' own area, so the text stays
+   readable and the scene's important parts (kept above it) aren't covered. */
+.intro-shade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30%;
+  background: linear-gradient(to top, rgba(4, 5, 10, 0.88) 0%, rgba(4, 5, 10, 0.6) 55%, rgba(4, 5, 10, 0) 100%);
+  pointer-events: none;
+}
+
+/* Narrow enough at every width that the bottom-right SKIP button (~110px
+   incl. margin) never overlaps a caption. */
+.intro-captions {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: max(4vh, 16px);
+  transform: translateX(-50%);
+  width: min(780px, calc(100vw - 280px));
+  text-align: center;
+  pointer-events: none;
+}
+.intro-caption {
+  margin: 6px 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: clamp(15px, 2.4vw, 24px);
+  color: #efe6d2;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 1.4s ease, transform 1.4s ease;
+}
+.intro-caption--shown {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Short landscape phones */
+@media (orientation: landscape) and (max-height: 500px) {
+  .intro-captions { bottom: 10px; width: calc(100vw - 240px); }
+  .intro-caption { font-size: 15px; margin: 3px 0; }
+  .intro-skip { padding: 6px 12px; font-size: 12px; }
+}
+
+/* ===== Shared scene pieces ===== */
+
+/* The ark's beacon: slow, steady pulse */
+.intro-ark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: intro-ark-pulse 4.6s ease-in-out infinite;
+}
+@keyframes intro-ark-pulse {
+  0%, 100% { transform: scale(1);    opacity: 0.85; }
+  50%      { transform: scale(1.22); opacity: 1; }
+}
+
+.intro-twinkle {
+  animation: intro-twinkle 3s ease-in-out infinite;
+}
+@keyframes intro-twinkle {
+  0%, 100% { opacity: 0.9; }
+  50%      { opacity: 0.25; }
+}
+
+.intro-flicker {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: intro-flicker 0.9s ease-in-out infinite;
+}
+@keyframes intro-flicker {
+  0%, 100% { transform: scale(1, 1) skewX(0deg); }
+  30%      { transform: scale(0.96, 1.06) skewX(-2deg); }
+  65%      { transform: scale(1.03, 0.95) skewX(2deg); }
+}
+
+/* ===== medieval_awakening ===== */
+
+.intro-aw-camera {
+  animation: intro-aw-camera var(--intro-len) ease-in-out both;
+}
+@keyframes intro-aw-camera {
+  0%, 46%  { transform: translateY(0); }
+  56%, 66% { transform: translateY(330px); }
+  75%, 100% { transform: translateY(0); }
+}
+
+.intro-aw-fire {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: intro-aw-fire var(--intro-len) linear both;
+}
+@keyframes intro-aw-fire {
+  0%, 76% { transform: scale(0.45); opacity: 0.8; }
+  81%     { transform: scale(1.4);  opacity: 1; }
+  87%     { transform: scale(1.05); }
+  100%    { transform: scale(1.1);  opacity: 1; }
+}
+
+.intro-aw-fireglow {
+  animation: intro-aw-fireglow var(--intro-len) linear both;
+}
+@keyframes intro-aw-fireglow {
+  0%, 76% { opacity: 0.35; }
+  81%     { opacity: 1; }
+  100%    { opacity: 0.85; }
+}
+
+.intro-aw-embers {
+  opacity: 0;
+  animation: intro-aw-embers var(--intro-len) linear both;
+}
+@keyframes intro-aw-embers {
+  0%, 78% { opacity: 0; transform: translateY(0); }
+  81%     { opacity: 1; }
+  96%     { opacity: 0; transform: translateY(-90px); }
+  100%    { opacity: 0; transform: translateY(-90px); }
+}
+
+.intro-aw-lie {
+  opacity: 0;
+  animation: intro-aw-lie var(--intro-len) linear both;
+}
+@keyframes intro-aw-lie {
+  0%, 22%   { opacity: 1; }
+  25%, 100% { opacity: 0; }
+}
+
+.intro-aw-sit {
+  animation: intro-aw-sit var(--intro-len) linear both;
+}
+@keyframes intro-aw-sit {
+  0%, 22%   { opacity: 0; }
+  25%, 72%  { opacity: 1; }
+  75%, 100% { opacity: 0; }
+}
+
+/* stands up and tosses the log (the log leaves the hand at 77–80%) ... */
+.intro-aw-toss {
+  opacity: 0;
+  animation: intro-aw-toss var(--intro-len) linear both;
+}
+@keyframes intro-aw-toss {
+  0%, 72%   { opacity: 0; }
+  75%, 81%  { opacity: 1; }
+  83%, 100% { opacity: 0; }
+}
+
+/* ... then lowers the arm and stands by the fire, watching it flare up */
+.intro-aw-stand {
+  opacity: 0;
+  animation: intro-aw-stand var(--intro-len) linear both;
+}
+@keyframes intro-aw-stand {
+  0%, 81%   { opacity: 0; }
+  83%, 100% { opacity: 1; }
+}
+
+/* Sitting up and looking around: the head only tilts a little (at most
+   ~12°, pivoting near the neck) while the pupils glance to each side —
+   never a big head turn. */
+.intro-aw-look {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+  animation: intro-aw-look var(--intro-len) ease-in-out both;
+}
+@keyframes intro-aw-look {
+  0%, 26%   { transform: rotate(0deg); }
+  29%, 33%  { transform: rotate(-12deg); }
+  36%       { transform: rotate(0deg); }
+  39%, 43%  { transform: rotate(10deg); }
+  46%, 100% { transform: rotate(0deg); }
+}
+.intro-aw-gaze {
+  animation: intro-aw-gaze var(--intro-len) ease-in-out both;
+}
+@keyframes intro-aw-gaze {
+  0%, 26%   { transform: translateX(0); }
+  29%, 33%  { transform: translateX(-3.5px); }
+  36%       { transform: translateX(0); }
+  39%, 43%  { transform: translateX(3.5px); }
+  46%, 100% { transform: translateX(0); }
+}
+
+/* the log leaves the hands into the fire */
+.intro-aw-log {
+  animation: intro-aw-log var(--intro-len) linear both;
+}
+@keyframes intro-aw-log {
+  0%, 77%   { opacity: 1; transform: translate(0, 0); }
+  80%, 100% { opacity: 0; transform: translate(60px, 14px); }
+}
+
+/* ===== medieval_neighbours ===== */
+
+.intro-nb-walk {
+  animation: intro-nb-walk var(--intro-len) linear both;
+}
+@keyframes intro-nb-walk {
+  0%, 22%   { transform: translateX(-520px); opacity: 0; }
+  30%       { opacity: 1; }
+  58%, 100% { transform: translateX(0); opacity: 1; }
+}
+
+/* a walking stride while they come in (22–58% of the timeline): each leg
+   swings from the hip, the two in opposite phase, both ending straight */
+.intro-nb-leg {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: intro-nb-leg calc(var(--intro-len) * 0.045) ease-in-out calc(var(--intro-len) * 0.22) 8;
+}
+.intro-nb-leg--b {
+  animation-direction: reverse;
+}
+@keyframes intro-nb-leg {
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(16deg); }
+  75%      { transform: rotate(-16deg); }
+}
+
+/* arm down while walking, raised in greeting on arrival (pivot: shoulder,
+   the bottom-left corner of the raised arm's box) */
+.intro-nb-wave {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: intro-nb-wave var(--intro-len) ease-in-out both;
+}
+@keyframes intro-nb-wave {
+  0%, 58%   { transform: rotate(140deg); }
+  62%       { transform: rotate(0deg); }
+  66%       { transform: rotate(-12deg); }
+  70%       { transform: rotate(8deg); }
+  74%       { transform: rotate(-8deg); }
+  78%, 100% { transform: rotate(0deg); }
+}
+
+.intro-nb-flash {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: intro-nb-flash var(--intro-len) linear both;
+}
+@keyframes intro-nb-flash {
+  0%, 79% { opacity: 0;    transform: scale(0.4); }
+  83%     { opacity: 1;    transform: scale(1.4); }
+  90%     { opacity: 0.25; transform: scale(1.1); }
+  100%    { opacity: 0;    transform: scale(1); }
+}
+
+/* ===== medieval_watchtower ===== */
+
+/* up the ladder (in the figure's own units: it is drawn at scale 0.75, so
+   427 here is ~320 in the frame — from the lower rungs up to the deck) */
+.intro-wt-climb {
+  opacity: 0;
+  animation: intro-wt-climb var(--intro-len) linear both;
+}
+@keyframes intro-wt-climb {
+  0%        { opacity: 1; transform: translateY(427px); }
+  /* hands reach the deck's edge (feet ~140 below it): the climbing stops */
+  22%       { opacity: 1; transform: translateY(187px); }
+  /* a quick pull up onto the deck, handing over to the standing figure */
+  25%, 100% { opacity: 0; transform: translateY(-13px); }
+}
+
+/* hands and knees alternate: the back view mirrored about the figure's
+   centre line on every rung (8 swaps over the climb, 0–22%; still during
+   the pull-up) */
+.intro-wt-step {
+  animation: intro-wt-step calc(var(--intro-len) * 0.055) step-end 4;
+}
+@keyframes intro-wt-step {
+  0%   { transform: scaleX(1); }
+  50%  { transform: scaleX(-1); }
+  100% { transform: scaleX(1); }
+}
+
+.intro-wt-top {
+  animation: intro-wt-top var(--intro-len) linear both;
+}
+@keyframes intro-wt-top {
+  0%, 23%   { opacity: 0; }
+  26%, 100% { opacity: 1; }
+}
+
+.intro-wt-villageglow {
+  animation: intro-wt-villageglow var(--intro-len) linear both;
+}
+@keyframes intro-wt-villageglow {
+  0%, 27%   { opacity: 0.2; }
+  45%, 100% { opacity: 1; }
+}
+
+.intro-wt-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(1.8);
+  animation: intro-wt-star var(--intro-len) ease-in-out both;
+}
+@keyframes intro-wt-star {
+  0%, 50%   { transform: scale(1); }
+  70%, 100% { transform: scale(1.8); }
+}
+
+.intro-wt-lights {
+  animation: intro-wt-lights var(--intro-len) linear both;
+}
+@keyframes intro-wt-lights {
+  0%, 73%   { opacity: 0; }
+  86%, 100% { opacity: 1; }
+}
+
+/* Reduced motion: no movement at all, same as the rest of the game — each
+   scene shows its key frame, captions appear without a fade. */
+@media (prefers-reduced-motion: reduce) {
+  .intro-overlay,
+  .intro-overlay * {
+    animation: none !important;
+  }
+  .intro-overlay,
+  .intro-caption {
+    transition: none;
+  }
+}

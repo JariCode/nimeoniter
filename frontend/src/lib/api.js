@@ -62,6 +62,12 @@ export function buildApi(token) {
   return request('/api/state/build', token, { method: 'POST' });
 }
 
+// Mark a story intro as watched (played to the end or skipped). The backend
+// accepts only known intro ids and returns the updated state.
+export function markIntroSeenApi(token, introId) {
+  return request(`/api/state/intros/${encodeURIComponent(introId)}/seen`, token, { method: 'POST' });
+}
+
 // Ask the AI assistant. mode: 'greeting' | 'advice' | 'question' | 'daily_challenge'.
 // `holiday` is the currently active holiday id (or null), so the backend can
 // fold a holiday touch into its reply without the frontend ever writing game state.

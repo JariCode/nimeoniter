@@ -5,6 +5,7 @@ const PlayerState = require('../models/PlayerState');
 const { BUILD_STAGES, levelFromXp, minXpForLevel } = require('../data/gameConfig');
 const { TASK_BY_KEY } = require('../data/taskCatalog');
 const { newlyEarned } = require('../data/achievements');
+const { INTRO_IDS, introsPassedAt } = require('../data/intros');
 
 
 // Compare two YYYY-MM-DD date keys: returns the difference in days (a - b).
@@ -43,7 +44,8 @@ async function getOrCreateState(userId) {
       throw err;
     }
     try {
-      state = await PlayerState.create({ clerkUserId: userId });
+      // A brand-new player has seen no intros yet, so the start intro shows.
+      state = await PlayerState.create({ clerkUserId: userId, seenIntros: [] });
     } catch (err) {
       // Two simultaneous first-loads can both race past the findOne above;
       // the unique index rejects the second create, so just re-read.
@@ -53,6 +55,20 @@ async function getOrCreateState(userId) {
         throw err;
       }
     }
+  }
+  // One-time intro migration for players created before intros existed: their
+  // stored document has no seenIntros at all. Checked on the loaded document's
+  // raw data (seenIntros has no Mongoose default, so a missing field stays
+  // undefined), and only then the atomic $exists:false update runs — so it
+  // costs nothing on ordinary requests, and two racing requests can't both
+  // write it. Every intro whose trigger the player has already passed is
+  // marked seen, so nobody gets old intros retroactively.
+  if (state && state.toObject().seenIntros === undefined) {
+    await PlayerState.updateOne(
+      { clerkUserId: userId, seenIntros: { $exists: false } },
+      { $set: { seenIntros: introsPassedAt(state.baseStageIndex) } }
+    );
+    state = await PlayerState.findOne({ clerkUserId: userId });
   }
   if (state) {
     const rewardUpdates = {};
@@ -407,6 +423,33 @@ router.delete('/tasks/:id', async (req, res, next) => {
     if (!updated) {
       return res.status(400).json({ error: 'Cannot remove a completed task' });
     }
+    res.json(updated);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/state/intros/:id/seen — mark a story intro as watched (played to
+// the end or skipped). Only known intro ids are accepted, and $addToSet keeps
+// it idempotent. Touches nothing but seenIntros: intros never affect XP,
+// resources, building or achievements.
+router.post('/intros/:id/seen', async (req, res, next) => {
+  try {
+    const introId = req.params.id;
+    if (typeof introId !== 'string' || !INTRO_IDS.includes(introId)) {
+      return res.status(400).json({ error: 'Unknown intro' });
+    }
+
+    const state = await getOrCreateState(req.userId);
+    if (!state) {
+      return res.status(401).json({ error: 'Not authenticated' });
+    }
+
+    const updated = await PlayerState.findOneAndUpdate(
+      { clerkUserId: req.userId },
+      { $addToSet: { seenIntros: introId } },
+      { returnDocument: 'after' }
+    );
     res.json(updated);
   } catch (err) {
     next(err);
