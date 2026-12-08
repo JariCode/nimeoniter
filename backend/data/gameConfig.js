@@ -16,7 +16,7 @@ const BUILD_STAGES = [
   { key: 'fence',         name: 'FENCE',          world: 'medieval', requiredLevel: 17, cost: { wood: 50,  stone: 35,  food: 65 } },
   { key: 'watchtower',    name: 'WATCHTOWER',     world: 'medieval', requiredLevel: 19, cost: { wood: 55,  stone: 40,  food: 70 } },
   { key: 'wall',          name: 'WALL',           world: 'medieval', requiredLevel: 20, cost: { wood: 65,  stone: 45,  food: 75 } },
-  { key: 'street',         name: 'STREET',         world: 'city', requiredLevel: 21, cost: { wood: 70,  stone: 50,  food: 80 } },
+  { key: 'street',         name: 'STREET',         world: 'city', requiredLevel: 22, cost: { wood: 70,  stone: 50,  food: 80 } },
   { key: 'apartment',      name: 'APARTMENT',      world: 'city', requiredLevel: 24, cost: { wood: 75, stone: 55,  food: 85 } },
   { key: 'diner',          name: 'DINER',          world: 'city', requiredLevel: 27, cost: { wood: 80, stone: 60,  food: 90 } },
   { key: 'shop',           name: 'SHOP',           world: 'city', requiredLevel: 30, cost: { wood: 85, stone: 65,  food: 95 } },
