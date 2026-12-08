@@ -28,13 +28,13 @@ import { todayKey, isFutureDay } from './data/dateUtils';
 
 // Shown when the backend refuses a task's date as too far from today.
 const DATE_RANGE_NOTICE = {
-  message: 'Tasks can only be planned within 7 days of today, and completed up to 7 days back.',
+  message: 'You can look 7 days back and 7 days ahead.',
   icon: '📅',
 };
 
 // Shown when a future day's task is clicked (or the backend refuses it).
 const FUTURE_TASK_NOTICE = {
-  message: "You can't complete a task before its day.",
+  message: "That day hasn't come yet. Complete it when it does.",
   icon: '⏳',
 };
 import { getHoliday } from './data/holiday';
