@@ -24,7 +24,7 @@ function BaseLoading({ waking, fullscreen = false }) {
       <div className="base-loading-spinner" aria-hidden="true" />
       {waking && (
         <p className="base-loading-message">
-          Waking up the server&hellip; this can take a moment.
+          Waking up the server&hellip; <br /> This can take a moment.
         </p>
       )}
     </div>
