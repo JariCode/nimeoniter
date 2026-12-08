@@ -8,14 +8,14 @@ function xpForLevel(level) {
 // Buildings in the order they get built. Each stays permanently once built.
 // The starting camp is free and not in this list.
 const BUILD_STAGES = [
-  { key: 'well',          name: 'WELL',           world: 'medieval', requiredLevel: 6,  cost: { wood: 20,  stone: 10,   food: 35 } },
-  { key: 'hut',           name: 'HUT',            world: 'medieval', requiredLevel: 9,  cost: { wood: 25,  stone: 15,  food: 45 } },
-  { key: 'house',         name: 'HOUSE',          world: 'medieval', requiredLevel: 12, cost: { wood: 35,  stone: 20,  food: 50 } },
-  { key: 'field',         name: 'FIELD',          world: 'medieval', requiredLevel: 14, cost: { wood: 40,  stone: 25,  food: 55 } },
-  { key: 'storage',       name: 'STORAGE',        world: 'medieval', requiredLevel: 15, cost: { wood: 45,  stone: 30,  food: 60 } },
-  { key: 'fence',         name: 'FENCE',          world: 'medieval', requiredLevel: 17, cost: { wood: 50,  stone: 35,  food: 65 } },
-  { key: 'watchtower',    name: 'WATCHTOWER',     world: 'medieval', requiredLevel: 19, cost: { wood: 55,  stone: 40,  food: 70 } },
-  { key: 'wall',          name: 'WALL',           world: 'medieval', requiredLevel: 20, cost: { wood: 65,  stone: 45,  food: 75 } },
+  { key: 'well',          name: 'WELL',           world: 'medieval', requiredLevel: 5,  cost: { wood: 20,  stone: 10,   food: 35 } },
+  { key: 'hut',           name: 'HUT',            world: 'medieval', requiredLevel: 8,  cost: { wood: 25,  stone: 15,  food: 45 } },
+  { key: 'house',         name: 'HOUSE',          world: 'medieval', requiredLevel: 11, cost: { wood: 35,  stone: 20,  food: 50 } },
+  { key: 'field',         name: 'FIELD',          world: 'medieval', requiredLevel: 13, cost: { wood: 40,  stone: 25,  food: 55 } },
+  { key: 'storage',       name: 'STORAGE',        world: 'medieval', requiredLevel: 14, cost: { wood: 45,  stone: 30,  food: 60 } },
+  { key: 'fence',         name: 'FENCE',          world: 'medieval', requiredLevel: 16, cost: { wood: 50,  stone: 35,  food: 65 } },
+  { key: 'watchtower',    name: 'WATCHTOWER',     world: 'medieval', requiredLevel: 18, cost: { wood: 55,  stone: 40,  food: 70 } },
+  { key: 'wall',          name: 'WALL',           world: 'medieval', requiredLevel: 19, cost: { wood: 65,  stone: 45,  food: 75 } },
   { key: 'street',         name: 'STREET',         world: 'city', requiredLevel: 22, cost: { wood: 70,  stone: 50,  food: 80 } },
   { key: 'apartment',      name: 'APARTMENT',      world: 'city', requiredLevel: 24, cost: { wood: 75, stone: 55,  food: 85 } },
   { key: 'diner',          name: 'DINER',          world: 'city', requiredLevel: 27, cost: { wood: 80, stone: 60,  food: 90 } },
