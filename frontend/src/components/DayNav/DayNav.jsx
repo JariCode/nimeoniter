@@ -7,7 +7,9 @@ import {
   TASK_DATE_RANGE_DAYS,
 } from '../../data/dateUtils';
 
-function DayNav({ selectedDate, onChange }) {
+// onLimit: called instead of changing the day when an arrow is clicked at the
+// range limit, so the player is told why the day doesn't change.
+function DayNav({ selectedDate, onChange, onLimit }) {
   const label = relativeLabel(selectedDate);
   const dateText = readableDate(selectedDate);
   // Browsing stops TASK_DATE_RANGE_DAYS away from today in either direction
@@ -15,12 +17,20 @@ function DayNav({ selectedDate, onChange }) {
   const atEarliest = offset <= -TASK_DATE_RANGE_DAYS;
   const atLatest = offset >= TASK_DATE_RANGE_DAYS;
 
+  function step(delta, atLimit) {
+    if (atLimit) {
+      onLimit?.();
+      return;
+    }
+    onChange(addDays(selectedDate, delta));
+  }
+
   return (
     <div className="day-nav">
       <button
         className="day-nav-arrow"
-        onClick={() => onChange(addDays(selectedDate, -1))}
-        disabled={atEarliest}
+        onClick={() => step(-1, atEarliest)}
+        aria-disabled={atEarliest ? 'true' : undefined}
         aria-label="Previous day"
       >
         ‹
@@ -33,8 +43,8 @@ function DayNav({ selectedDate, onChange }) {
 
       <button
         className="day-nav-arrow"
-        onClick={() => onChange(addDays(selectedDate, 1))}
-        disabled={atLatest}
+        onClick={() => step(1, atLatest)}
+        aria-disabled={atLatest ? 'true' : undefined}
         aria-label="Next day"
       >
         ›

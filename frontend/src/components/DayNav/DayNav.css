@@ -18,12 +18,13 @@
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.day-nav-arrow:hover:not(:disabled) {
+.day-nav-arrow:hover:not([aria-disabled='true']) {
   background-color: var(--bg-panel);
   border-color: var(--accent-dim);
 }
 
-.day-nav-arrow:disabled {
+/* At the range limit: still clickable (it explains why), so aria-disabled */
+.day-nav-arrow[aria-disabled='true'] {
   opacity: 0.35;
   cursor: default;
 }

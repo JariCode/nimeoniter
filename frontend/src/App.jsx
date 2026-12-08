@@ -31,6 +31,12 @@ const DATE_RANGE_NOTICE = {
   message: 'Tasks can only be planned within 7 days of today, and completed up to 7 days back.',
   icon: '📅',
 };
+
+// Shown when a future day's task is clicked (or the backend refuses it).
+const FUTURE_TASK_NOTICE = {
+  message: "You can't complete a task before its day.",
+  icon: '⏳',
+};
 import { getHoliday } from './data/holiday';
 import { getTimeOfDay } from './data/timeOfDay';
 import { fetchConfig, fetchState, addTaskApi, completeTaskApi, uncompleteTaskApi, removeTaskApi, buildApi, askAssistantApi, fetchAssistantHistory, markIntroSeenApi, newCycleApi } from './lib/api';
@@ -361,7 +367,7 @@ function App() {
       } else if (err.message === 'Date out of range') {
         setNoticeShown(DATE_RANGE_NOTICE);
       } else if (err.message === 'Future task cannot be completed') {
-        setNoticeShown({ message: "You can't complete a task before its day.", icon: '⏳' });
+        setNoticeShown(FUTURE_TASK_NOTICE);
       }
     }
   }
@@ -1024,12 +1030,17 @@ function App() {
                   done={dayMissions.filter((m) => m.done).length}
                   total={dayMissions.length}
                 />
-                <DayNav selectedDate={selectedDate} onChange={setSelectedDate} />
+                <DayNav
+                  selectedDate={selectedDate}
+                  onChange={setSelectedDate}
+                  onLimit={() => setNoticeShown(DATE_RANGE_NOTICE)}
+                />
                 <MissionList
                   missions={dayMissions}
                   onComplete={completeMission}
                   onRemove={removeMission}
                   completeLocked={isFutureDay(selectedDate)}
+                  onLocked={() => setNoticeShown(FUTURE_TASK_NOTICE)}
                 />
                 <AddTask catalog={taskCatalog} addedKeys={addedKeys} onAdd={addTask} />
                 <ResourceBar resources={resources} gain={gain} />

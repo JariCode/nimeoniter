@@ -39,14 +39,15 @@
   font-size: 18px;
 }
 
-/* A future day's open task: shown, but not completable yet */
+/* A future day's open task: shown, but not completable yet. Clicking still
+   works (it explains why), so this is aria-disabled, not disabled. */
 .mission-locked {
   cursor: default;
 }
 
-.mission-check:disabled {
-  opacity: 0.35;
-  cursor: default;
+.mission-locked .mission-check,
+.mission-locked .mission-name {
+  opacity: 0.45;
 }
 
 .mission-check:focus-visible {
