@@ -18,9 +18,14 @@
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.day-nav-arrow:hover {
+.day-nav-arrow:hover:not(:disabled) {
   background-color: var(--bg-panel);
   border-color: var(--accent-dim);
+}
+
+.day-nav-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .day-nav-center {

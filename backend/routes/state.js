@@ -23,6 +23,21 @@ function daysBetween(a, b) {
 // (POST /tasks) is intentionally NOT capped — planning ahead stays free.
 const MAX_COMPLETIONS_PER_DAY = 30;
 
+// How far from today tasks can be handled: added up to this many days before
+// or after today, and marked done for today or up to this many days back.
+// Undo and remove are not limited, so old entries can still be corrected.
+const TASK_DATE_RANGE_DAYS = 7;
+
+// The server runs on UTC while the player may be in another time zone, so the
+// player's own "today" can be one day off from the UTC date. One day of slack
+// on every bound keeps a legitimate local date from ever being rejected.
+const TIME_ZONE_SLACK_DAYS = 1;
+
+// Today's UTC date as a YYYY-MM-DD key.
+function utcTodayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
 const router = express.Router();
 
 // All state routes require a logged-in user
@@ -169,9 +184,9 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-// A real calendar date, formatted YYYY-MM-DD. Tasks can be added for any
-// day — past (catching up) or future (planning ahead), since DayNav lets
-// the player browse freely. This only rejects fabricated non-date strings.
+// A real calendar date, formatted YYYY-MM-DD. This only rejects fabricated
+// non-date strings; how far from today a task may be is checked separately
+// (TASK_DATE_RANGE_DAYS).
 function isValidTaskDate(date) {
   if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
   const parsed = new Date(`${date}T00:00:00Z`);
@@ -191,6 +206,11 @@ router.post('/tasks', async (req, res, next) => {
     }
     if (!isValidTaskDate(date)) {
       return res.status(400).json({ error: 'Invalid date' });
+    }
+    // Within TASK_DATE_RANGE_DAYS of today, either way (plus time-zone slack)
+    const addLimit = TASK_DATE_RANGE_DAYS + TIME_ZONE_SLACK_DAYS;
+    if (Math.abs(daysBetween(date, utcTodayKey())) > addLimit) {
+      return res.status(400).json({ error: 'Date out of range' });
     }
 
     // Ensure the state document exists, then atomically add the task only if
@@ -247,6 +267,20 @@ router.post('/tasks/:id/complete', async (req, res, next) => {
     }
     if (mission.done) {
       return res.status(400).json({ error: 'Task already completed' });
+    }
+
+    // Only today's tasks and up to TASK_DATE_RANGE_DAYS back can be marked
+    // done (plus time-zone slack); a future day's task waits for its day.
+    // Stored dates are already valid keys; an odd legacy value is refused.
+    if (!isValidTaskDate(mission.date)) {
+      return res.status(400).json({ error: 'Date out of range' });
+    }
+    const daysFromToday = daysBetween(mission.date, utcTodayKey());
+    if (daysFromToday > TIME_ZONE_SLACK_DAYS) {
+      return res.status(400).json({ error: 'Future task cannot be completed' });
+    }
+    if (daysFromToday < -(TASK_DATE_RANGE_DAYS + TIME_ZONE_SLACK_DAYS)) {
+      return res.status(400).json({ error: 'Date out of range' });
     }
 
     // Daily cap: count how many tasks for this same day are already done.

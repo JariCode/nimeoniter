@@ -20,6 +20,23 @@ export function addDays(key, delta) {
   return dateKey(date);
 }
 
+// How many days from today tasks can be handled: planned up to this many days
+// before or after today, and marked done for today or up to this many days
+// back. Matches TASK_DATE_RANGE_DAYS in the backend.
+export const TASK_DATE_RANGE_DAYS = 7;
+
+// Days from today to a date key (negative = past), by the player's local date.
+export function daysFromToday(key) {
+  const [y, m, d] = key.split('-').map(Number);
+  const [ty, tm, td] = todayKey().split('-').map(Number);
+  return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(ty, tm - 1, td)) / 86400000);
+}
+
+// True for a day after today.
+export function isFutureDay(key) {
+  return daysFromToday(key) > 0;
+}
+
 // A label for the day relative to today: "TODAY", "TOMORROW", "YESTERDAY",
 // or null if it's further away.
 export function relativeLabel(key) {

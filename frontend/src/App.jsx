@@ -24,7 +24,13 @@ import CycleConfirm from './components/Intro/CycleConfirm';
 import CycleScreen from './components/Intro/CycleScreen';
 import { INTRO_CONTENT, TEST_INTRO, TEST_ENDING } from './data/intros';
 import { currentWorldFromBuilt } from './data/world';
-import { todayKey } from './data/dateUtils';
+import { todayKey, isFutureDay } from './data/dateUtils';
+
+// Shown when the backend refuses a task's date as too far from today.
+const DATE_RANGE_NOTICE = {
+  message: 'Tasks can only be planned within 7 days of today, and completed up to 7 days back.',
+  icon: '📅',
+};
 import { getHoliday } from './data/holiday';
 import { getTimeOfDay } from './data/timeOfDay';
 import { fetchConfig, fetchState, addTaskApi, completeTaskApi, uncompleteTaskApi, removeTaskApi, buildApi, askAssistantApi, fetchAssistantHistory, markIntroSeenApi, newCycleApi } from './lib/api';
@@ -221,6 +227,7 @@ function App() {
 
   // Small dark-themed notice for backend errors the player should see
   // (e.g. the daily completion limit), instead of a silent console.error.
+  // Holds { message, icon }.
   const [noticeShown, setNoticeShown] = useState(null);
   const dismissNotice = useCallback(() => setNoticeShown(null), []);
 
@@ -309,6 +316,9 @@ function App() {
       applyState(data);
     } catch (err) {
       console.error('Add task failed:', err);
+      if (err.message === 'Date out of range') {
+        setNoticeShown(DATE_RANGE_NOTICE);
+      }
     }
   }
 
@@ -347,7 +357,11 @@ function App() {
     } catch (err) {
       console.error('Complete task failed:', err);
       if (err.message === 'Daily completion limit reached') {
-        setNoticeShown("Today's quota of 30 tasks is done. Rest up, more awaits tomorrow.");
+        setNoticeShown({ message: "Today's quota of 30 tasks is done. Rest up, more awaits tomorrow.", icon: '🌙' });
+      } else if (err.message === 'Date out of range') {
+        setNoticeShown(DATE_RANGE_NOTICE);
+      } else if (err.message === 'Future task cannot be completed') {
+        setNoticeShown({ message: "You can't complete a task before its day.", icon: '⏳' });
       }
     }
   }
@@ -360,7 +374,7 @@ function App() {
     } catch (err) {
       console.error('Remove task failed:', err);
       if (err.message === 'Cannot remove a completed task') {
-        setNoticeShown("A completed task can't be removed. Undo it first if you want to remove it.");
+        setNoticeShown({ message: "A completed task can't be removed. Undo it first if you want to remove it.", icon: '🔒' });
       }
     }
   }
@@ -616,7 +630,7 @@ function App() {
     } catch (err) {
       console.error('New cycle failed:', err);
       setConfirmShown(null);
-      setNoticeShown("The new cycle couldn't start. Try again in a moment.");
+      setNoticeShown({ message: "The new cycle couldn't start. Try again in a moment.", icon: '⚠️' });
     } finally {
       setCycleBusy(false);
     }
@@ -695,7 +709,7 @@ function App() {
         <Achievement achievement={achievementShown} onDone={dismissAchievement} />
       )}
 
-      {!popupsHeld && noticeShown && <Notice message={noticeShown} onDone={dismissNotice} />}
+      {!popupsHeld && noticeShown && <Notice message={noticeShown.message} icon={noticeShown.icon} onDone={dismissNotice} />}
 
       {/* Story intro: landscape only — in portrait it unmounts and the
           RotateNotice above shows instead; turning back to landscape
@@ -1015,6 +1029,7 @@ function App() {
                   missions={dayMissions}
                   onComplete={completeMission}
                   onRemove={removeMission}
+                  completeLocked={isFutureDay(selectedDate)}
                 />
                 <AddTask catalog={taskCatalog} addedKeys={addedKeys} onAdd={addTask} />
                 <ResourceBar resources={resources} gain={gain} />
