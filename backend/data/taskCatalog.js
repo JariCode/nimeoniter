@@ -157,6 +157,11 @@ const TASK_CATALOG = [
 { key: 'holiday_decor',     icon: '🎉', name: 'Decorate for a holiday',        xp: 70, resources: { wood: 2, stone: 2, food: 1 } },
 { key: 'holiday_prep',      icon: '🎁', name: 'Prepare for a holiday',         xp: 70, resources: { wood: 2, stone: 2, food: 1 } },
 
+  // --- Remembrance & spiritual occasions (mixed) ---
+  { key: 'light_candle', icon: '🕯️', name: 'Light a candle', xp: 70, resources: { wood: 1, stone: 1, food: 2 } },
+  { key: 'grave_visit', icon: '🪦', name: 'Visit a grave', xp: 110, resources: { wood: 2, stone: 2, food: 2 } },
+  { key: 'church_visit', icon: '⛪', name: 'Visit a church', xp: 110, resources: { wood: 2, stone: 1, food: 2 } },
+
   // --- Health & appointments (mixed) ---
   { key: 'dentist',   icon: '🦷', name: 'Dentist appointment', xp: 100, resources: { wood: 1, stone: 2, food: 2 } },
   { key: 'doctor',    icon: '🩺', name: "Doctor's appointment", xp: 100, resources: { wood: 1, stone: 2, food: 2 } },
