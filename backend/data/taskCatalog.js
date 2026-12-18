@@ -196,6 +196,8 @@ const TASK_CATALOG = [
   { key: 'documentary', icon: '📽️', name: 'Watch a documentary', xp: 70, resources: { wood: 2, stone: 1, food: 2 } },
   { key: 'sports',     icon: '🏀', name: 'Watch sports',        xp: 70, resources: { wood: 2, stone: 1, food: 2 } },
   { key: 'music',     icon: '🎧', name: 'Listen to music',     xp: 70, resources: { wood: 1, stone: 1, food: 2 } },
+  { key: 'podcast',   icon: '🎙️', name: 'Listen to a podcast', xp: 70, resources: { wood: 1, stone: 1, food: 2 } },
+  { key: 'audiobook', icon: '📖', name: 'Listen to an audiobook', xp: 70, resources: { wood: 1, stone: 1, food: 2 } },
   { key: 'photo',     icon: '📷', name: 'Take photos',         xp: 70, resources: { wood: 2, stone: 1, food: 2 } },
   { key: 'bake',      icon: '🧁', name: 'Bake something',      xp: 80, resources: { wood: 1, stone: 1, food: 4 } },
   { key: 'craft',     icon: '🧶', name: 'Do a craft',          xp: 70, resources: { wood: 2, stone: 1, food: 2 } },
