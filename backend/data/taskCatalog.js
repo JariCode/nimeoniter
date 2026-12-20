@@ -65,6 +65,8 @@ const TASK_CATALOG = [
   { key: 'clean',     icon: '🧹', name: 'Clean',                xp: 70, resources: { wood: 1, stone: 2, food: 2 } },
   { key: 'window',    icon: '🪟', name: 'Clean the windows',    xp: 70, resources: { wood: 2, stone: 2, food: 1 } },
   { key: 'laundry',   icon: '🧺', name: 'Do laundry',           xp: 70, resources: { wood: 2, stone: 2, food: 1 } },
+  { key: 'fold_clothes', icon: '👕', name: 'Fold clothes',      xp: 70, resources: { wood: 2, stone: 2, food: 1 } },
+  { key: 'iron_clothes', icon: '👔', name: 'Iron clothes',      xp: 70, resources: { wood: 2, stone: 2, food: 1 } },
   { key: 'dishes',    icon: '🍽️', name: 'Wash the dishes',      xp: 70, resources: { wood: 1, stone: 2, food: 2 } },
   { key: 'tidy',      icon: '🛏️', name: 'Tidy your room',       xp: 70, resources: { wood: 2, stone: 1, food: 2 } },
   { key: 'trash',     icon: '🗑️', name: 'Take out the trash',   xp: 70, resources: { wood: 1, stone: 2, food: 1 } },
