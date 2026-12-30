@@ -94,7 +94,7 @@ const TASK_CATALOG = [
 
   // --- Social & connection (food) ---
   { key: 'call',      icon: '📞', name: 'Call someone',         xp: 80, resources: { wood: 1, stone: 1, food: 2 } },
-  { key: 'friend',    icon: '🤝', name: 'Meet a friend',        xp: 80, resources: { wood: 1, stone: 1, food: 2 } },
+  { key: 'friend',    icon: '🤝', name: 'Meet a friend / friend\'s',        xp: 80, resources: { wood: 1, stone: 1, food: 2 } },
   { key: 'family',    icon: '👨‍👩‍👧', name: 'Time with family',      xp: 80, resources: { wood: 1, stone: 1, food: 2 } },
   { key: 'message',   icon: '💬', name: 'Reach out to someone', xp: 80, resources: { wood: 1, stone: 1, food: 2 } },
   { key: 'gratitude', icon: '🙏', name: 'Thank someone',        xp: 90, resources: { wood: 1, stone: 1, food: 2 } },
@@ -157,6 +157,8 @@ const TASK_CATALOG = [
 { key: 'seasonal_clothes',  icon: '👕', name: 'Switch seasonal clothes',       xp: 70, resources: { wood: 2, stone: 2, food: 1 } },
 { key: 'holiday_decor',     icon: '🎉', name: 'Decorate for a holiday',        xp: 70, resources: { wood: 2, stone: 2, food: 1 } },
 { key: 'holiday_prep',      icon: '🎁', name: 'Prepare for a holiday',         xp: 70, resources: { wood: 2, stone: 2, food: 1 } },
+{ key: 'firework_setup',    icon: '🎆', name: 'Set up fireworks',             xp: 70, resources: { wood: 2, stone: 1, food: 2 } },
+{ key: 'firework_watch',    icon: '🎇', name: 'Watch fireworks',               xp: 70, resources: { wood: 2, stone: 1, food: 2 } },
 
   // --- Remembrance & spiritual occasions (mixed) ---
   { key: 'light_candle', icon: '🕯️', name: 'Light a candle', xp: 70, resources: { wood: 1, stone: 1, food: 2 } },
