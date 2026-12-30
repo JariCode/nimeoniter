@@ -32,7 +32,6 @@ const TASK_CATALOG = [
   // --- Food & self-care (food) ---
   { key: 'shop',      icon: '🛒', name: 'Buy groceries',        xp: 70, resources: { wood: 1, stone: 1, food: 2 } },
   { key: 'cook',      icon: '🍳', name: 'Cook a meal',          xp: 70, resources: { wood: 1, stone: 1, food: 2 } },
-  { key: 'snack',     icon: '🍎', name: 'Have a healthy snack', xp: 70, resources: { wood: 1, stone: 1, food: 2 } },
   { key: 'salad',     icon: '🥗', name: 'Make a salad',         xp: 70, resources: { wood: 1, stone: 1, food: 2 } },
   { key: 'dessert',   icon: '🍰', name: 'Have a dessert',       xp: 70, resources: { wood: 1, stone: 1, food: 2 } },
   { key: 'icecream',  icon: '🍦', name: 'Have ice cream',       xp: 70, resources: { wood: 1, stone: 1, food: 2 } },
@@ -99,7 +98,7 @@ const TASK_CATALOG = [
   { key: 'family',    icon: '👨‍👩‍👧', name: 'Time with family',      xp: 80, resources: { wood: 1, stone: 1, food: 2 } },
   { key: 'message',   icon: '💬', name: 'Reach out to someone', xp: 80, resources: { wood: 1, stone: 1, food: 2 } },
   { key: 'gratitude', icon: '🙏', name: 'Thank someone',        xp: 90, resources: { wood: 1, stone: 1, food: 2 } },
-  { key: 'help',      icon: '❤️', name: 'Help someone',         xp: 105, resources: { wood: 2, stone: 2, food: 2 } },
+  { key: 'help',      icon: '❤️', name: 'Help someone',         xp: 105, resources: { wood: 2, stone: 2, food: 3 } },
 
   // --- Wellbeing & balance (mixed) ---
   { key: 'digital_detox', icon: '📵', name: 'Take a screen break', xp: 70, resources: { wood: 2, stone: 1, food: 2 } },
@@ -209,7 +208,6 @@ const TASK_CATALOG = [
   { key: 'date',      icon: '❤️', name: 'Go on a date',        xp: 100, resources: { wood: 1, stone: 1, food: 4 } },
   { key: 'kids',      icon: '🧸', name: 'Time with the kids',  xp: 100, resources: { wood: 1, stone: 1, food: 4 } },
   { key: 'parents',   icon: '👵', name: 'Visit family / parents', xp: 100, resources: { wood: 1, stone: 1, food: 4 } },
-  { key: 'neighbour', icon: '🏘️', name: 'Help a neighbour',    xp: 110, resources: { wood: 1, stone: 1, food: 3 } },
 
   // --- Work & productivity (wood / stone) ---
   { key: 'email',     icon: '📧', name: 'Clear your inbox',    xp: 70, resources: { wood: 2, stone: 2, food: 1 } },
