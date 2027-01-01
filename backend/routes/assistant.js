@@ -187,7 +187,8 @@ router.post('/', aiLimiter, async (req, res) => {
 
     const completion = await openai.chat.completions.create({
       model: ASSISTANT_MODEL,
-      max_tokens: 150,
+      max_completion_tokens: 150,
+      reasoning_effort: 'none',
       temperature: 0.7,
       messages: [
         { role: 'system', content: SYSTEM_PROMPT },

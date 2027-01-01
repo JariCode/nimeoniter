@@ -2,7 +2,7 @@
 // the character speaks. The backend stays the single source of truth for the
 // economy and game state.
 
-const ASSISTANT_MODEL = process.env.OPENAI_MODEL || 'gpt-4o-mini';
+const ASSISTANT_MODEL = process.env.OPENAI_MODEL || 'gpt-6-luna';
 
 // How many past messages to keep, both in storage and when sending context to
 // the model. Keeps the document small and the prompt cost bounded.
